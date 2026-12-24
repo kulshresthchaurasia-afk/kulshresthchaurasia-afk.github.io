@@ -271,6 +271,12 @@ function mapAt(u, v) {
 const now = () => performance.now();
 const pointer = { x: -1, y: -1, u: 0.5, v: 0.3, seen: false, inside: false, lastMove: now(), vu: 0, vv: 0, type: "mouse" };
 const hand = { on: false, startU: 0, startV: 0, u: 0, v: 0, downAt: 0, moved: 0, zone: null, peak: 0 };
+const hand2 = { on: false, id: -1, startU: 0, startV: 0, u: 0, v: 0 };   // a second finger, for pinching
+const grab2W = new Float32Array(COUNT), grab2Ox = new Float32Array(COUNT), grab2Oy = new Float32Array(COUNT);
+const reach = (h) => {
+  const x = h.u - h.startU, y = h.v - h.startV, len = Math.hypot(x, y), L = 0.3, k = len > 1e-6 ? (L * Math.tanh(len / L)) / len : 0;
+  return [x * k, y * k];
+};
 const head = { a: 0, av: 0, tx: 0, ty: 0, tvx: 0, tvy: 0 };
 const W = { pucker: 0, squint: 0, blink: 0, wink: 0, doze: 0, blush: 0 };
 const T = { ...W };
@@ -353,6 +359,8 @@ function physics(dt) {
     pullX = ddx * k; pullY = ddy * k;
     hand.peak = Math.max(hand.peak, Math.hypot(pullX, pullY));
   }
+  let pull2X = 0, pull2Y = 0;
+  if (hand2.on) { [pull2X, pull2Y] = reach(hand2); hand.peak = Math.max(hand.peak, Math.hypot(pull2X, pull2Y)); }
   const rub = !holding && pointer.inside && pointer.type === "mouse";
   const rubR2 = 0.06 * 0.06;
 
@@ -380,6 +388,11 @@ function physics(dt) {
           fx += w * (pointer.vu * 0.22 - vx[k]);
           fy += w * (pointer.vv * 0.22 - vy[k]);
         }
+      }
+      const g2 = grab2W[k];
+      if (hand2.on && g2 > 0) {
+        fx += g2 * (4200 * (hand2.startU + pull2X + grab2Ox[k] * (1 - 0.25 * g2) - rx[k] - dx[k]) - 90 * vx[k]);
+        fy += g2 * (4200 * (hand2.startV + pull2Y + grab2Oy[k] * (1 - 0.25 * g2) - ry[k] - dy[k]) - 90 * vy[k]);
       }
       ax[k] = fx; ay[k] = fy;
     }
@@ -422,6 +435,7 @@ function onMove(e) {
   const r = hero.getBoundingClientRect();
   const lx = e.clientX - r.left, ly = e.clientY - r.top;
   const [u, v] = toImage(lx, ly);
+  if (hand.on && e.pointerId !== hand.id) { if (hand2.on && e.pointerId === hand2.id) { hand2.u = u; hand2.v = v; } return; }
   const dtm = Math.max(8, t - pointer.lastMove) / 1000;
   if (pointer.seen) {
     pointer.vu = pointer.vu * 0.5 + ((u - pointer.u) / dtm) * 0.5;
@@ -438,14 +452,17 @@ function onMove(e) {
 function onDown(e) {
   if (e.button && e.button !== 0) return;
   if (e.target.closest && e.target.closest("a, button")) return;
-  if (e.pointerType === "touch" && !opts.scene.touch) return;
+  const touch = e.pointerType === "touch";
+  if (touch && !opts.scene.touch) return;
+  if (hand.on) { if (touch && !hand2.on) pinch(e); return; }
   onMove(e);
   const zone = zoneAt(pointer.u, pointer.v);
   if (!zone) return;
+  if (touch && (zone === "body" || (zone === "hair" && opts.scene.touch < 2))) return;   // these stay free for scrolling
   e.preventDefault();
   try { hero.setPointerCapture(e.pointerId); } catch (_) {}
   if (act) endAct();
-  hand.on = true; hand.zone = zone; hand.downAt = now(); hand.moved = 0; hand.peak = 0;
+  hand.on = true; hand.id = e.pointerId; hand.zone = zone; hand.downAt = now(); hand.moved = 0; hand.peak = 0;
   hand.startU = hand.u = pointer.u; hand.startV = hand.v = pointer.v;
   const R = zone === "body" ? 0.12 : 0.1;
   for (let k = 0; k < COUNT; k++) {
@@ -456,9 +473,20 @@ function onDown(e) {
   }
   hero.style.cursor = "grabbing";
 }
-function onUp() {
+function pinch(e) {
+  const r = hero.getBoundingClientRect(), [u, v] = toImage(e.clientX - r.left, e.clientY - r.top);
+  if (!zoneAt(u, v)) return;
+  try { hero.setPointerCapture(e.pointerId); } catch (_) {}
+  hand2.on = true; hand2.id = e.pointerId; hand2.startU = hand2.u = u; hand2.startV = hand2.v = v;
+  for (let k = 0; k < COUNT; k++) {
+    const ox = rx[k] + dx[k] - u, oy = ry[k] + dy[k] - v, d2 = ox * ox + oy * oy;
+    grab2W[k] = d2 < 0.04 ? Math.exp(-d2 / 0.0045) : 0; grab2Ox[k] = ox; grab2Oy[k] = oy;
+  }
+}
+function onUp(e) {
   if (!hand.on) return;
-  hand.on = false; grabW.fill(0);
+  if (e.pointerId !== undefined && e.pointerId !== hand.id) { if (e.pointerId === hand2.id) { hand2.on = false; grab2W.fill(0); } return; }
+  hand.on = hand2.on = false; grabW.fill(0); grab2W.fill(0);
   hero.style.cursor = "";
   const t = now();
   const quick = hand.peak < 0.03 || (t - hand.downAt < 320 && hand.moved < 7);
@@ -489,7 +517,8 @@ function tap(zone, u, v) {
 
 on(window, "pointermove", onMove, { passive: true });
 on(hero, "pointerdown", onDown);
-on(hero, "touchstart", (e) => { if (!opts.scene.touch) return; const r = hero.getBoundingClientRect(), p = e.touches[0], z = zoneAt(...toImage(p.clientX - r.left, p.clientY - r.top)); if (z && z !== "hair" && z !== "body") e.preventDefault(); }, { passive: false });
+// once he's held, the page must not scroll or zoom under the fingers (pointerdown always comes first)
+for (const ev of ["touchstart", "touchmove", "gesturestart"]) on(hero, ev, (e) => { if ((hand.on || (opts.scene.touch && e.touches && e.touches.length > 1)) && e.cancelable) e.preventDefault(); }, { passive: false });
 on(window, "pointerup", onUp);
 on(window, "pointercancel", onUp);
 on(window, "blur", onUp);
@@ -558,7 +587,7 @@ function frame() {
 
   let face = null;
   if (hand.on) {
-    const pull = Math.hypot(hand.u - hand.startU, hand.v - hand.startV);
+    const pull = Math.max(Math.hypot(hand.u - hand.startU, hand.v - hand.startV), hand2.on ? Math.hypot(hand2.u - hand2.startU, hand2.v - hand2.startV) : 0);
     face = pull > 0.045 ? "pulled" : "held";
   } else if (mood.until > t) face = mood.face;
   else if (hov === "mouth") face = "kiss";

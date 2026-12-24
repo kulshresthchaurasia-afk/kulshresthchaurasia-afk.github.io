@@ -121,7 +121,7 @@
     const back = Math.min(scrollY / innerHeight, 1);
     $("#ghost").style.transform = `translate(-50%,-50%) translateX(${-back * 18}%)`; $("#shade").style.opacity = 1 - back;
     if (el == scene.el) return;
-    scene.el = el; scene.face = el.dataset.face; scene.touch = el == stops[0]; $("#stage").classList.toggle("ring", el.id == "orbit");
+    scene.el = el; scene.face = el.dataset.face; scene.touch = el == stops[0] ? 2 : el.id == "orbit" ? 1 : 0; $("#stage").classList.toggle("ring", el.id == "orbit");
     if (!calm) { for (const k of ["zoom", "x", "y"]) scene[k] = +el.dataset[k]; if (el.id == "orbit" && innerWidth > 820) scene.zoom = Math.min(innerHeight * .95, innerWidth * .9) / Math.min(innerHeight * .95, innerWidth * .72); }
     $("#dock").classList.toggle("off", el.id == "contact");
     const a = links.find(l => l.hash == "#" + el.id);
@@ -199,7 +199,7 @@
     $("#prev").onclick = () => spin(1); $("#next").onclick = () => spin(-1);
     /* swipe or drag anywhere around him; the mouse can still grab his face */
     addEventListener("pointerdown", e => {
-      if (!on || shown < .6 || box.open || !e.target.closest("#stage") || (!e.target.closest(".orb") && e.pointerType == "mouse" && $("#stage").style.cursor)) return;
+      if (!on || shown < .6 || box.open || !e.target.closest("#stage") || (!e.target.closest(".orb") && ($("#stage").style.cursor == "grabbing" || e.pointerType == "mouse" && $("#stage").style.cursor))) return;
       drag = { x: e.clientX, t: performance.now() }; moved = 0; push = 0; goal = null;
     });
     addEventListener("wheel", e => {   // two-finger swipe on a trackpad
