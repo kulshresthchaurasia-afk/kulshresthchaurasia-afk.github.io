@@ -16,7 +16,14 @@
   const shots = SITE.shots, total = shots.reduce((t, s) => Math.max(t, s[1] + s[2]), 0);
   const clip = `previews/opening${small.matches ? "-small" : ""}.mp4?v=2`;
   const film = $("#open"), scrub = $("#scrub");
-  film.src = clip;
+  /* everything heavy waits until he is on screen */
+  const bring = () => {
+    if (film.getAttribute("src")) return;
+    film.poster = $("#demo").poster = "images/opening.jpg"; film.src = clip;
+    $$(".orb img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
+    if (wanted && filmSeen) start();
+  };
+  setTimeout(() => bring(), 4000);
   $("#strip").innerHTML = shots.map((s, i) => `<i style="flex:${s[2]} 1 0;background-position-x:${i / (shots.length - 1) * 100}%"></i>`).join("");
   const groups = [];
   shots.forEach((s, i) => groups.at(-1)?.[0] == s[0] ? (groups.at(-1)[1] += s[2], groups.at(-1)[2] = i) : groups.push([s[0], s[2], i]));
@@ -63,7 +70,7 @@
   $("#play").onclick = () => { wanted = film.paused; wanted ? start() : film.pause(); };
   paint(0); icon();
   let filmSeen = false;
-  new IntersectionObserver(([e]) => { filmSeen = e.intersectionRatio > .24; filmSeen ? wanted && start() : film.pause(); }, { threshold: [0, .25] }).observe(film);
+  new IntersectionObserver(([e]) => { filmSeen = e.intersectionRatio > .24; if (filmSeen) bring(); filmSeen ? wanted && start() : film.pause(); }, { threshold: [0, .25] }).observe(film);
 
   /* Players */
   const box = $("#player"), view = $("#view");
@@ -126,17 +133,17 @@
     setTimeout(() => root.remove("reveal"), 3600);
   };
   if (opening) {
-    scene.sleep = true; scene.light = .03; beats.push(setTimeout(endOpening, 3500));   // slow connection: don't keep anyone waiting
+    scene.sleep = true; scene.light = .03; beats.push(setTimeout(endOpening, Math.max(900, 3000 - performance.now())));   // slow connection: don't keep anyone waiting
     skips.forEach(k => addEventListener(k, endOpening, { passive: true }));
   }
   startSquish($("#stage"), $("#squish"), { base: "images/face", scene, idle: true, hairClick: true, debug: location.hash == "#debug",
-    onReady: () => { $("#stage").classList.add("ready"); playOpening(); },
+    onReady: () => { $("#stage").classList.add("ready"); playOpening(); setTimeout(bring, 300); },
     onRelease: done => { $("#dare").textContent = done ? "Okay, enough. Watch my films." : "Do it again"; } });
 
   /* My videos circle around him: behind his head, then across in front */
   if (calm) $("#orbit").remove(); else {
     const sec = $("#orbit"), work = SITE.films.flatMap((f, i) => [f, SITE.reels[i]]).filter(Boolean).slice(0, 8), n = work.length;
-    $("#stage").insertAdjacentHTML("beforeend", work.map(f => `<button type="button" class="orb" data-id="${esc(f.id)}" aria-label="Play ${esc(f.title)}, ${esc(f.kind)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" draggable="false"></span><strong>${esc(f.title)}</strong></button>`).join(""));
+    $("#stage").insertAdjacentHTML("beforeend", work.map(f => `<button type="button" class="orb" data-id="${esc(f.id)}" aria-label="Play ${esc(f.title)}, ${esc(f.kind)}"><span class="pic"><img data-src="images/${esc(f.id)}.jpg" alt="" draggable="false"></span><strong>${esc(f.title)}</strong></button>`).join(""));
     const orbs = $$(".orb"), lim = v => Math.max(0, Math.min(1, v)), ease = t => t * t * (3 - 2 * t);
     let drift = 0, push = 0, turn = null, drag = null, moved = 0, on = false, t0 = 0;
     const film = (o, play) => {

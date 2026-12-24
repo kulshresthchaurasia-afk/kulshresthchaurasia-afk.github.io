@@ -287,7 +287,7 @@ let lidTest = null;               // [upper, lower], for checking the lids by ha
 // the cross-fade between pictures
 const show = { a: "smile", b: "smile", mix: 1, speed: 9 };
 function setPicture(name, ms = 110) {
-  if (name === show.b) return;
+  if (name === show.b || !TEX[name]) return;   // not loaded yet: keep the face he has, try again next frame
   if (show.mix > 0.5) show.a = show.b;
   show.b = name; show.mix = 0; show.speed = 1000 / ms;
 }
@@ -693,10 +693,12 @@ function frame() {
 /* ===========================================================================
    Boot
    ======================================================================== */
-Promise.all([...FACE_FILES, "hair", "shut", "clean"].map((n) => load(`${opts.base}/${n}.webp`))).then((images) => {
+// first only what he needs to appear; the other expressions follow one by one
+Promise.all(["smile", "hair", "shut", "clean"].map((n) => load(`${opts.base}/${n}.webp`))).then((images) => {
   if (stopped) return;
-  const n = FACE_FILES.length;
-  FACE_FILES.forEach((f, i) => { TEX[f] = { face: texture(images[i]) }; });
+  const n = 1;
+  TEX.smile = { face: texture(images[0]) };
+  (async () => { for (const f of FACE_FILES.slice(1)) { try { const i = await load(`${opts.base}/${f}.webp`); if (stopped) return; gl.activeTexture(gl.TEXTURE7); TEX[f] = { face: texture(i) }; } catch {} } })();
   hairTex = texture(images[n]); shutTex = texture(images[n + 1]); cleanTex = texture(images[n + 2]);
   gl.uniform1i(U.uFaceA, 0); gl.uniform1i(U.uFaceB, 1); gl.uniform1i(U.uHair1, 2); gl.uniform1i(U.uShut, 3); gl.uniform1i(U.uClean, 4); gl.uniform1i(U.uRest, 5);
   // hit-testing map: the resting face's alpha, plus its hair mask

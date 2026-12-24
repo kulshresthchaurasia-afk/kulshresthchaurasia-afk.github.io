@@ -10,6 +10,10 @@
 <meta property="og:description" content="Editor and creator. Wedding films, teasers and reels, with Claude AI in the toolkit.">
 <meta property="og:url" content="https://kulshresthchaurasia-afk.github.io/">
 <meta property="og:image" content="https://kulshresthchaurasia-afk.github.io/images/share.jpg">
+<link rel="preload" as="image" href="images/face/smile.webp" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="images/face/hair.webp" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="images/face/shut.webp" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="images/face/clean.webp" crossorigin fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Outfit:wght@400;600;700&display=swap">
@@ -22,7 +26,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 <div id="setup" hidden></div>
 <div class="stage" id="stage">
   <b class="ghost" id="ghost" aria-hidden="true">Kulshresth</b>
-  <img id="face" src="images/face/smile.webp" alt="Kulshresth as a 3D animated character with curly hair, glasses, a moustache and a goatee">
+  <img id="face" src="images/face/smile.webp" crossorigin="anonymous" alt="Kulshresth as a 3D animated character with curly hair, glasses, a moustache and a goatee">
   <canvas id="squish" aria-hidden="true"></canvas>
 </div>
 <div class="shade" id="shade" aria-hidden="true"></div>
@@ -37,7 +41,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
       <p>I edit wedding films, from the first haldi petal to the last firework. You lived it once. I help you live it again.</p>
       <div class="acts"><a class="btn red" href="#contact">Get in touch</a><a class="btn" href="#films">Watch the films</a></div>
     </div>
-    <div class="badge" id="badge" aria-hidden="true"><i class="strap"></i><div class="card"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div></div></div>
+    <div class="badge" id="badge" aria-hidden="true"><i class="strap"></i><div class="card"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" crossorigin="anonymous" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div></div></div>
     <div class="facts glass"><p><b id="nf"></b> wedding films</p><p><b id="nr"></b> reels and edits</p></div>
     <p class="dare" id="dare">Go on, squish my face</p>
   </section>
@@ -47,7 +51,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
   </section>
 
   <section class="open" id="day" data-face="hovered" data-zoom="1.35" data-x=".5" data-y=".3">
-    <div class="glass reel"><div class="shot"><video id="open" muted playsinline loop preload="auto" poster="images/opening.jpg" aria-label="Moments from weddings I have edited"></video><button id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button></div>
+    <div class="glass reel"><div class="shot"><video id="open" muted playsinline loop preload="metadata" aria-label="Moments from weddings I have edited"></video><button id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button></div>
       <div class="line"><button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
         <div class="track"><div id="names" aria-hidden="true"></div><div id="strip" aria-hidden="true"></div><i id="head"></i><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the wedding"></div></div></div>
   </section>
@@ -68,7 +72,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
   </section>
 
   <section id="cut" data-face="pulled" data-zoom="1.6" data-x=".5" data-y=".46">
-    <div class="glass cut"><div class="screen"><video id="demo" muted playsinline preload="none" poster="images/opening.jpg" aria-label="The same wedding shots at the pace you choose"></video><div id="marks" aria-hidden="true"></div></div>
+    <div class="glass cut"><div class="screen"><video id="demo" muted playsinline preload="none" aria-label="The same wedding shots at the pace you choose"></video><div id="marks" aria-hidden="true"></div></div>
     <div class="desk">
       <h2>How should your film feel?</h2>
       <p>Same wedding, same shots. Change the pace and the look, then send me what you like.</p>
