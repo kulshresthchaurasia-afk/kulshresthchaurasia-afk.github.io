@@ -693,12 +693,12 @@ function frame() {
 /* ===========================================================================
    Boot
    ======================================================================== */
-// first only what he needs to appear; the other expressions follow one by one
+// first only what he needs to appear; the other expressions follow
 Promise.all(["smile", "hair", "shut", "clean"].map((n) => load(`${opts.base}/${n}.webp`))).then((images) => {
   if (stopped) return;
   const n = 1;
   TEX.smile = { face: texture(images[0]) };
-  (async () => { for (const f of FACE_FILES.slice(1)) { try { const i = await load(`${opts.base}/${f}.webp`); if (stopped) return; gl.activeTexture(gl.TEXTURE7); TEX[f] = { face: texture(i) }; } catch {} } })();
+  Promise.allSettled(FACE_FILES.slice(1).map(async (f) => { const i = await load(`${opts.base}/${f}.webp`); if (stopped) return; gl.activeTexture(gl.TEXTURE7); TEX[f] = { face: texture(i) }; })).then(() => opts.onFaces?.());
   hairTex = texture(images[n]); shutTex = texture(images[n + 1]); cleanTex = texture(images[n + 2]);
   gl.uniform1i(U.uFaceA, 0); gl.uniform1i(U.uFaceB, 1); gl.uniform1i(U.uHair1, 2); gl.uniform1i(U.uShut, 3); gl.uniform1i(U.uClean, 4); gl.uniform1i(U.uRest, 5);
   // hit-testing map: the resting face's alpha, plus its hair mask

@@ -23,7 +23,7 @@
     $$(".orb img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
     if (wanted && filmSeen) start();
   };
-  setTimeout(() => bring(), 4000);
+  setTimeout(() => bring(), 6000);
   $("#strip").innerHTML = shots.map((s, i) => `<i style="flex:${s[2]} 1 0;background-position-x:${i / (shots.length - 1) * 100}%"></i>`).join("");
   const groups = [];
   shots.forEach((s, i) => groups.at(-1)?.[0] == s[0] ? (groups.at(-1)[1] += s[2], groups.at(-1)[2] = i) : groups.push([s[0], s[2], i]));
@@ -137,7 +137,8 @@
     skips.forEach(k => addEventListener(k, endOpening, { passive: true }));
   }
   startSquish($("#stage"), $("#squish"), { base: "images/face", scene, idle: true, hairClick: true, debug: location.hash == "#debug",
-    onReady: () => { $("#stage").classList.add("ready"); playOpening(); setTimeout(bring, 300); },
+    onFaces: bring,
+    onReady: () => { $("#stage").classList.add("ready"); playOpening(); setTimeout(bring, 3500); },
     onRelease: done => { $("#dare").textContent = done ? "Okay, enough. Watch my films." : "Do it again"; } });
 
   /* My videos circle around him: behind his head, then across in front */
