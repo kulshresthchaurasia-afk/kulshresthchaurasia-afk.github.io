@@ -5,55 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wedding film editor</title>
 <meta name="description" content="Wedding film editor. Trailers, teasers, full wedding films and reels, plus events, podcasts and visual effects.">
-<meta name="theme-color" content="#170a0d">
+<meta name="theme-color" content="#120203">
 <meta property="og:title" content="Kulshresth Chaurasia, wedding film editor">
-<meta property="og:description" content="Wedding films, teasers and reels.">
+<meta property="og:description" content="Editor and creator. Wedding films, teasers and reels, with Claude AI in the toolkit.">
 <meta property="og:url" content="https://kulshresthchaurasia-afk.github.io/">
-<meta property="og:image" content="https://kulshresthchaurasia-afk.github.io/images/opening.jpg">
+<meta property="og:image" content="https://kulshresthchaurasia-afk.github.io/images/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Outfit:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/icon.png">
+<script>/* the opening plays once per visit, never for people who ask for less motion */
+try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-reduced-motion:reduce)").matches) { const c = document.documentElement.classList; c.add("opening", "dark"); setTimeout(() => c.remove("opening", "dark"), 6000); } } catch {}</script>
 </head>
 <body>
 <div id="setup" hidden></div>
+<div class="stage" id="stage">
+  <b class="ghost" id="ghost" aria-hidden="true">Kulshresth</b>
+  <img id="face" src="images/face/smile.webp" alt="Kulshresth as a 3D animated character with curly hair, glasses, a moustache and a goatee">
+  <canvas id="squish" aria-hidden="true"></canvas>
+</div>
+<div class="shade" id="shade" aria-hidden="true"></div>
+<header><a class="brand" href="#top" data-name></a>
+  <nav aria-label="Main" id="nav"><i id="pill" aria-hidden="true"></i><a href="#films">Films</a><a href="#reels">Reels</a><a href="#jobs">Services</a><a href="#cut">Try a cut</a><a href="#who">About</a><a href="#contact">Enquire</a></nav>
+</header>
 <main id="top">
-  <section class="hero">
-    <video id="open" muted playsinline loop preload="auto" poster="images/opening.jpg" aria-label="Moments from weddings I have edited"></video>
-    <header>
-      <a class="brand" href="#top" data-name></a>
-      <nav aria-label="Main"><a href="#films">Films</a><a href="#reels">Reels</a><a href="#cut">Try a cut</a><a href="#contact">Enquire</a></nav>
-    </header>
-    <div class="say">
-      <h1 data-name></h1>
-      <p>I edit wedding films, from the first haldi petal to the last firework.</p>
+  <section class="hero" data-face="smile" data-zoom="1" data-x=".5" data-y=".45">
+    <div class="intro">
+      <h1><span>Hello, I’m</span> Kulshresth<br>Chaurasia</h1>
+      <p class="roles">Editor. Creator. Storyteller.</p>
+      <p>I edit wedding films, from the first haldi petal to the last firework. You lived it once. I help you live it again.</p>
+      <div class="acts"><a class="btn red" href="#contact">Get in touch</a><a class="btn" href="#films">Watch the films</a></div>
     </div>
-    <div class="line">
-      <button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-      <div class="track">
-        <div id="names" aria-hidden="true"></div>
-        <div id="strip" aria-hidden="true"></div>
-        <i id="head"></i>
-        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the wedding">
-      </div>
-    </div>
+    <div class="badge" id="badge" aria-hidden="true"><i class="strap"></i><div class="card"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div></div></div>
+    <div class="facts glass"><p><b id="nf"></b> wedding films</p><p><b id="nr"></b> reels and edits</p></div>
+    <p class="dare" id="dare">Go on, squish my face</p>
   </section>
 
-  <section class="films" id="films">
+  <section class="orbit" id="orbit" data-face="hovered" data-zoom="1" data-x=".5" data-y=".45" aria-label="My videos, circling around me">
+    <p id="spin">Drag to spin. Tap a video to watch.</p>
+  </section>
+
+  <section class="open" id="day" data-face="hovered" data-zoom="1.35" data-x=".5" data-y=".3">
+    <div class="glass reel"><div class="shot"><video id="open" muted playsinline loop preload="auto" poster="images/opening.jpg" aria-label="Moments from weddings I have edited"></video><button id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button></div>
+      <div class="line"><button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+        <div class="track"><div id="names" aria-hidden="true"></div><div id="strip" aria-hidden="true"></div><i id="head"></i><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the wedding"></div></div></div>
+  </section>
+
+  <section id="films" data-face="held" data-zoom="1.5" data-x=".5" data-y=".42">
     <h2>Wedding films</h2>
-    <div class="index">
-      <button type="button" id="stage" tabindex="-1" aria-hidden="true"><video muted loop playsinline preload="none"></video><span>Play film</span></button>
-      <ul id="list"></ul>
-    </div>
+    <div class="tiles big" id="filmlist"></div>
   </section>
 
-  <section class="reels" id="reels">
-    <div class="row"><h2>Reels</h2><div><button type="button" id="prev" aria-label="Previous reels">←</button><button type="button" id="next" aria-label="Next reels">→</button></div></div>
-    <div class="rail" id="rail" tabindex="0" aria-label="Reels, scroll sideways"></div>
+  <section id="reels" data-face="kiss" data-zoom="1.75" data-x=".5" data-y=".5">
+    <h2>Reels and more</h2>
+    <div class="tiles" id="reellist"></div>
   </section>
 
-  <section class="cut" id="cut">
-    <div class="screen"><video id="demo" muted playsinline preload="none" poster="images/opening.jpg" aria-label="The same wedding shots at the pace you choose"></video><div id="marks" aria-hidden="true"></div></div>
+  <section id="jobs" data-face="smile" data-zoom="1.45" data-x=".5" data-y=".42">
+    <h2>What I can edit</h2>
+    <div class="jobs"><a class="glass" href="#contact" data-kind="Full wedding film"><h3>Full wedding films</h3><p>Every function in one film, from the haldi to the vidaai. The two on this page run about 15 minutes each.</p></a><a class="glass" href="#contact" data-kind="Wedding trailer or teaser"><h3>Trailers and teasers</h3><p>One to five minutes that make people ask for the full film.</p></a><a class="glass" href="#contact" data-kind="Pre-wedding film"><h3>Pre-wedding films</h3><p>Your story before the big day, cut to the song you choose.</p></a><a class="glass" href="#contact" data-kind="Reels"><h3>Reels</h3><p>Short, vertical or wide, ready to post.</p></a><a class="glass" href="#contact" data-kind="Something else"><h3>Events, podcasts and VFX</h3><p>Birthdays, garba nights, podcast clips with captions, and visual effects.</p></a><a class="glass" href="#contact" data-kind="AI animated video"><h3>AI animated video</h3><p>Animated shorts made with Claude AI, like the ones on my page, Kulmation.</p></a></div>
+  </section>
+
+  <section id="cut" data-face="pulled" data-zoom="1.6" data-x=".5" data-y=".46">
+    <div class="glass cut"><div class="screen"><video id="demo" muted playsinline preload="none" poster="images/opening.jpg" aria-label="The same wedding shots at the pace you choose"></video><div id="marks" aria-hidden="true"></div></div>
     <div class="desk">
       <h2>How should your film feel?</h2>
       <p>Same wedding, same shots. Change the pace and the look, then send me what you like.</p>
@@ -63,33 +78,40 @@
       <div class="looks" id="looks" role="group" aria-label="Look"></div>
       <a class="btn" href="#contact" id="use">Use this in my enquiry</a>
     </div>
+</div>
   </section>
 
-  <section class="other" id="other">
-    <h2>Not only weddings</h2>
-    <div class="tiles" id="tiles"></div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div>
-      <h2>Tell me about your film</h2>
-      <p>Share the date, how much footage there is and when you need the film. I will reply with a price and a delivery date.</p>
-      <p id="city"></p>
-      <ul id="links"></ul>
+  <section id="who" data-face="hovered" data-zoom="1.5" data-x=".5" data-y=".42">
+    <h2>You shot it. I cut it.</h2>
+    <div class="who">
+      <article class="glass"><img src="images/me-boat.jpg" width="900" height="938" alt="Kulshresth on a boat in Varanasi" loading="lazy"><h3>Editor</h3><p>I go through every clip and keep the looks, the laughs and the tears that matter.</p></article>
+      <article class="glass"><img src="images/me-dog.jpg" width="900" height="938" alt="Kulshresth sitting on stone steps with a dog" loading="lazy"><h3>Creator</h3><p>I make my own work too, and I post it on Instagram.</p><a class="btn" id="insta" target="_blank" rel="noopener" hidden>See my Instagram</a></article>
+      <article class="glass"><img src="images/me-sunset.jpg" width="900" height="938" alt="Kulshresth looking over a city at sunset" loading="lazy"><h3>Storyteller</h3><p>I make animated shorts with Claude AI on my page, Kulmation.</p><p class="acts"><a class="btn" href="https://www.youtube.com/@kulmation" target="_blank" rel="noopener">Kulmation on YouTube</a></p></article>
     </div>
+  </section>
+
+  <section id="contact" data-face="smile" data-zoom="1.7" data-x=".5" data-y=".46">
+    <div class="glass contact">
+      <div><h2>Let’s talk</h2><p>Share the date, how much footage there is and when you need the film. I will reply with a price and a delivery date.</p><p id="city"></p><ul id="links"></ul></div>
     <form id="form">
       <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
-      <label for="f-kind">What needs editing?<select id="f-kind" name="kind"><option>Full wedding film</option><option>Wedding trailer or teaser</option><option>Pre-wedding film</option><option>Reels</option><option>Event film</option><option>Podcast or YouTube</option><option>Something else</option></select></label>
+      <label for="f-kind">What needs editing?<select id="f-kind" name="kind"><option>Full wedding film</option><option>Wedding trailer or teaser</option><option>Pre-wedding film</option><option>Reels</option><option>Event film</option><option>Podcast or YouTube</option><option>AI animated video</option><option>Something else</option></select></label>
       <label for="f-date">Event date, if there is one<input id="f-date" name="date" type="date"></label>
       <label class="wide" for="f-msg">About the footage<textarea id="f-msg" name="msg" rows="4" placeholder="How many days, how many cameras, and when you need it"></textarea></label>
       <button class="btn" id="send">Send enquiry</button>
       <p id="status" role="status"></p>
     </form>
+
+    </div>
   </section>
+  <section class="last" id="last" data-face="hovered" data-zoom="1.25" data-x=".5" data-y=".42"></section>
 </main>
 <footer><span data-name></span><a href="#top">Back to top</a></footer>
-<dialog id="player" aria-label="Film player"><div class="bar"><strong id="ptitle"></strong><button type="button" id="close">Close</button></div><div id="view"></div></dialog>
+<div class="dock" id="dock" role="group" aria-label="Quick links"></div>
+<i class="dot" id="dot" aria-hidden="true"></i>
+<dialog id="player" aria-label="Film player"><div class="bar2"><strong id="ptitle"></strong><button type="button" id="close">Close</button></div><div id="view"></div></dialog>
 <script src="config.js"></script>
+<script src="squish.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

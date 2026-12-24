@@ -14,7 +14,7 @@
 
   /* Opening reel: the timeline scrubs real footage */
   const shots = SITE.shots, total = shots.reduce((t, s) => Math.max(t, s[1] + s[2]), 0);
-  const clip = `previews/opening${small.matches ? "-small" : ""}.mp4`;
+  const clip = `previews/opening${small.matches ? "-small" : ""}.mp4?v=2`;
   const film = $("#open"), scrub = $("#scrub");
   film.src = clip;
   $("#strip").innerHTML = shots.map((s, i) => `<i style="flex:${s[2]} 1 0;background-position-x:${i / (shots.length - 1) * 100}%"></i>`).join("");
@@ -39,15 +39,31 @@
     $("#play path").setAttribute("d", film.paused ? "M7 4l13 8-13 8z" : "M6 4h4v16H6zM14 4h4v16h-4z");
     $("#play").setAttribute("aria-label", film.paused ? "Play" : "Pause");
   };
+  /* Sound: off until asked, because browsers and visitors both prefer it that way */
+  const start = () => film.play().catch(e => { if (!film.muted && e.name == "NotAllowedError") { film.muted = true; tell(); go(film); } });
+  const tell = () => {
+    $("#sound span").textContent = film.muted ? "Tap for sound" : "Mute"; $("#sound").classList.toggle("on", !film.muted);
+    $("#sound path").setAttribute("d", film.muted ? "M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5" : "M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M18.5 6.5q5.5 5.5 0 11");
+  };
+  let heard = false;
+  $("#sound").onclick = () => {
+    film.muted = !film.muted; tell(); if (film.muted) return;
+    if (!heard) { heard = true; film.currentTime = 0; }   // first time: picture and song begin together
+    const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0) / 400); film.volume = k * .9; if (k < 1) requestAnimationFrame(up); };
+    film.volume = 0; up(); wanted = true; start();
+  };
+  tell();
+  document.addEventListener("visibilitychange", () => { if (document.hidden) film.pause(); else if (wanted && filmSeen && !box.open) start(); });
   film.onplay = () => { icon(); loop(); }; film.onpause = icon;
   let wanted = !calm, target = null;
   const seek = () => { if (target != null && !film.seeking) { film.currentTime = target; target = null; } };
   film.onseeked = seek;
   scrub.oninput = () => { held = true; film.pause(); target = Math.min(scrub.value / 1000 * total, total - .05); paint(target); seek(); };
-  scrub.onchange = () => { held = false; if (wanted) go(film); };
-  $("#play").onclick = () => { wanted = film.paused; wanted ? go(film) : film.pause(); };
+  scrub.onchange = () => { held = false; if (wanted) start(); };
+  $("#play").onclick = () => { wanted = film.paused; wanted ? start() : film.pause(); };
   paint(0); icon();
-  new IntersectionObserver(([e]) => e.isIntersecting ? wanted && go(film) : film.pause(), { threshold: .15 }).observe(film);
+  let filmSeen = false;
+  new IntersectionObserver(([e]) => { filmSeen = e.intersectionRatio > .24; filmSeen ? wanted && start() : film.pause(); }, { threshold: [0, .25] }).observe(film);
 
   /* Players */
   const box = $("#player"), view = $("#view");
@@ -68,61 +84,162 @@
   };
   $("#close").onclick = () => box.close();
   box.onclick = e => { if (e.target == box) box.close(); };
-  box.onclose = () => { view.replaceChildren(); if (wanted && scrollY < innerHeight / 2) go(film); };
+  box.onclose = () => { view.replaceChildren(); if (wanted && filmSeen) start(); };
 
-  const pic = f => `<span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span>`;
-  const card = f => `<button type="button" class="card${f.tall ? " tall" : ""}" data-id="${esc(f.id)}">${pic(f)}<strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small></button>`;
-  const all = [...SITE.films, ...SITE.reels, ...SITE.other];
-  $("#list").innerHTML = SITE.films.map(f => `<li><button type="button" data-id="${esc(f.id)}">${pic(f)}<strong>${esc(f.title)}</strong><time>${esc(f.time)}</time><small>${esc(f.kind)}</small></button></li>`).join("");
-  $("#rail").innerHTML = SITE.reels.map(card).join("");
-  $("#tiles").innerHTML = SITE.other.map(card).join("");
+  if (calm) document.documentElement.classList.add("calm");
+  const all = [...SITE.films, ...SITE.reels, ...SITE.other], find = id => all.find(f => f.id == id);
+  document.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) watch(find(b.dataset.id)); });
 
-  /* Loops load only when needed */
-  const live = p => {
-    if (calm) return;
-    let v = p.querySelector("video");
-    if (!v) {
-      v = document.createElement("video");
-      Object.assign(v, { muted: true, loop: true, playsInline: true, src: `previews/${p.closest("[data-id]").dataset.id}.mp4` });
-      v.onplaying = () => v.classList.add("live"); p.append(v);
-    }
-    go(v);
+  /* The stage: one character behind the whole page. Each section sets his face and the camera */
+  const scene = { face: "smile", zoom: 1, x: .5, y: .45, touch: true, el: null };
+  const stops = $$("[data-face]"), links = $$("#nav a"), pill = $("#pill");
+  const place = () => {
+    const mid = innerHeight * .5;
+    const el = stops.findLast(s => s.getBoundingClientRect().top < mid) || stops[0];
+    const back = Math.min(scrollY / innerHeight, 1);
+    $("#ghost").style.transform = `translate(-50%,-50%) translateX(${-back * 18}%)`; $("#shade").style.opacity = 1 - back;
+    if (el == scene.el) return;
+    scene.el = el; scene.face = el.dataset.face; scene.touch = el == stops[0]; $("#stage").classList.toggle("ring", el.id == "orbit");
+    if (!calm) for (const k of ["zoom", "x", "y"]) scene[k] = +el.dataset[k];
+    $("#dock").classList.toggle("off", el.id == "contact");
+    const a = links.find(l => l.hash == "#" + el.id);
+    links.forEach(l => l == a ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+    pill.style.opacity = a?.offsetWidth ? 1 : 0; if (a) { pill.style.width = a.offsetWidth + "px"; pill.style.transform = `translateX(${a.offsetLeft}px)`; }
   };
-  const rest = p => { const v = p.querySelector("video"); if (v) { v.pause(); v.classList.remove("live"); } };
-  if (matchMedia("(hover:hover)").matches) $$(".card").forEach(c => {
-    const p = c.querySelector(".pic");
-    c.onmouseenter = c.onfocus = () => live(p); c.onmouseleave = c.onblur = () => rest(p);
-  });
-  else {
-    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? live(e.target) : rest(e.target)), { threshold: .7 });
-    $$(".pic").forEach(p => io.observe(p));
+  addEventListener("scroll", place, { passive: true }); addEventListener("resize", () => { scene.el = null; place(); });
+  /* The opening: red edge light, eyes open, a smile, then the name. Any tap, key or scroll skips it */
+  const root = document.documentElement.classList, skips = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+  let opening = root.contains("opening"), beats = [];
+  const endOpening = () => {
+    if (!opening) return; opening = false; beats.forEach(clearTimeout);
+    root.remove("opening", "dark"); scene.sleep = false; scene.light = 1; scene.face = scene.el.dataset.face;
+    skips.forEach(k => removeEventListener(k, endOpening));
+  };
+  const playOpening = () => {
+    if (!opening) return; beats.forEach(clearTimeout);
+    try { sessionStorage.opened = 1; } catch {}
+    const beat = (ms, f) => beats.push(setTimeout(f, ms));
+    beat(850, () => { root.remove("dark"); scene.sleep = false; scene.light = 1; });
+    beat(1350, () => scene.face = "hovered");
+    beat(1550, () => { root.add("reveal"); root.remove("opening"); });
+    beat(2700, endOpening);
+    setTimeout(() => root.remove("reveal"), 3600);
+  };
+  if (opening) {
+    scene.sleep = true; scene.light = .03; beats.push(setTimeout(endOpening, 3500));   // slow connection: don't keep anyone waiting
+    skips.forEach(k => addEventListener(k, endOpening, { passive: true }));
+  }
+  startSquish($("#stage"), $("#squish"), { base: "images/face", scene, idle: true, hairClick: true, debug: location.hash == "#debug",
+    onReady: () => { $("#stage").classList.add("ready"); playOpening(); },
+    onRelease: done => { $("#dare").textContent = done ? "Okay, enough. Watch my films." : "Do it again"; } });
+
+  /* My videos circle around him: behind his head, then across in front */
+  if (calm) $("#orbit").remove(); else {
+    const sec = $("#orbit"), work = SITE.films.flatMap((f, i) => [f, SITE.reels[i]]).filter(Boolean).slice(0, 8), n = work.length;
+    $("#stage").insertAdjacentHTML("beforeend", work.map(f => `<button type="button" class="orb" data-id="${esc(f.id)}" aria-label="Play ${esc(f.title)}, ${esc(f.kind)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" draggable="false"></span><strong>${esc(f.title)}</strong></button>`).join(""));
+    const orbs = $$(".orb"), lim = v => Math.max(0, Math.min(1, v)), ease = t => t * t * (3 - 2 * t);
+    let drift = 0, push = 0, turn = null, drag = null, moved = 0, on = false, t0 = 0;
+    const film = (o, play) => {
+      const v = o.querySelector("video"); if (!play) return v?.remove(); if (v) return;
+      const c = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${o.dataset.id}.mp4` });
+      c.onplaying = () => c.classList.add("live"); o.querySelector(".pic").append(c); go(c);
+    };
+    const hide = () => orbs.forEach(o => { o.style.visibility = "hidden"; film(o, false); });
+    const step = t => {
+      if (!on) return hide();
+      const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t;
+      const r = sec.getBoundingClientRect(), W = innerWidth, H = innerHeight, s = small.matches;
+      const come = ease(lim((H * .75 - r.top) / (H * .75))), leave = ease(lim((r.bottom - H * .35) / (H * .65))), show = Math.min(come, leave);
+      if (!drag) { push *= Math.exp(-dt * 2.2); drift += (.16 + push) * dt; }
+      const to = -r.top / H * 1.7 + drift; turn = turn == null ? to : turn + (to - turn) * (1 - Math.exp(-dt * 9));
+      const RX = (s ? W * .66 : Math.min(W * .39, H * .74)) * (1 + (1 - show) * .9), RY = H * (s ? .13 : .235), w = s ? W * .42 : Math.min(W * .15, H * .25), cy = H * (s ? .53 : .525);
+      orbs.forEach((o, i) => {
+        const a = i / n * Math.PI * 2 + turn, z = Math.cos(a), x = Math.sin(a), k = .8 + z * .24, seen = show > .02, near = z > .1 && show > .6;
+        o.style.visibility = seen ? "visible" : "hidden"; o.style.width = w + "px"; o.style.zIndex = z > 0 ? 10 + Math.round(z * 20) : 1;
+        o.style.opacity = show * (z < 0 ? 1 + z * .5 : 1); o.classList.toggle("far", z < .1); o.style.pointerEvents = near ? "auto" : "none"; o.tabIndex = near ? 0 : -1;
+        o.style.transform = `translate(${W / 2 + x * RX}px,${cy + z * RY}px) translate(-50%,-50%) perspective(1100px) rotateY(${x * 32}deg) scale(${k})`;
+        o.style.setProperty("--dim", z > 0 ? 0 : -z * .55);
+        if (!seen || z < .55) film(o, false); else if (z > (s ? .85 : .7)) film(o, true);
+      });
+      requestAnimationFrame(step);
+    };
+    hide();
+    new IntersectionObserver(([e]) => { const w = on; on = e.isIntersecting; if (on && !w) requestAnimationFrame(step); }).observe(sec);
+    orbs.forEach(o => {
+      o.onpointerdown = e => { drag = { x: e.clientX, t: performance.now() }; moved = 0; push = 0; };
+      o.onclick = e => { if (e.detail && moved > 7) e.stopPropagation(); };
+    });
+    addEventListener("pointermove", e => { if (!drag) return; const d = e.clientX - drag.x, q = d / (innerWidth * .42), now = performance.now(); moved += Math.abs(d); drift += q; push = push * .6 + q / Math.max(.008, (now - drag.t) / 1000) * .4; drag = { x: e.clientX, t: now }; }, { passive: true });
+    for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (drag) push = Math.max(-5, Math.min(5, push)); drag = null; });
   }
 
-  /* Film index: pointing at a name changes the big screen */
-  const stage = $("#stage"), sv = stage.querySelector("video"), items = $$("#list button");
-  let cur, seen = false;
-  const choose = b => {
-    if (cur == b) return; cur = b;
-    items.forEach(x => x.classList.toggle("on", x == b));
-    sv.poster = `images/${b.dataset.id}.jpg`; sv.src = `previews/${b.dataset.id}.mp4`;
-    if (seen && !calm && !small.matches) go(sv);
+  /* Films and reels: a still that starts moving when you point at it */
+  const tile = f => `<button type="button" class="tile" data-id="${esc(f.id)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span><strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small></button>`;
+  const more = [...SITE.reels, ...SITE.other];
+  $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join("");
+  $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length;
+  let live = null;
+  const stopTile = t => { if (t && t != live) return; live?.querySelector("video")?.remove(); live = null; };
+  const startTile = t => {
+    if (t == live || calm) return; stopTile(); live = t;
+    const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${t.dataset.id}.mp4` });
+    v.onplaying = () => v.classList.add("live"); t.querySelector(".pic").append(v); go(v);
   };
-  items.forEach(b => b.onmouseenter = b.onfocus = () => choose(b));
-  choose(items[0]);
-  stage.onclick = () => watch(all.find(f => f.id == cur.dataset.id));
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen && !calm ? go(sv) : sv.pause(); }).observe(stage);
+  const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (mouse) $$(".tile").forEach(t => { t.onpointerenter = () => startTile(t); t.onpointerleave = () => stopTile(t); });
+  else { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? startTile(e.target) : stopTile(e.target)), { rootMargin: "-46% 0px -46% 0px" }); $$(".tile").forEach(t => io.observe(t)); }
+  $$(".tile").forEach(t => { t.onfocus = () => { if (t.matches(":focus-visible")) startTile(t); }; t.onblur = () => stopTile(t); });
 
-  /* Reel rail: drag, wheel or arrows */
-  const rail = $("#rail"); let down = null, moved = 0;
-  rail.onpointerdown = e => { if (e.pointerType == "mouse" && !e.button) { down = [e.clientX, rail.scrollLeft]; moved = 0; } };
-  addEventListener("pointermove", e => { if (!down) return; moved = Math.abs(e.clientX - down[0]); if (moved > 6) { rail.classList.add("drag"); rail.scrollLeft = down[1] - e.clientX + down[0]; } });
-  addEventListener("pointerup", () => { down = null; setTimeout(() => { rail.classList.remove("drag"); moved = 0; }); });
-  rail.ondragstart = e => e.preventDefault();
-  const push = d => rail.scrollBy({ left: d * rail.clientWidth * .7, behavior: calm ? "auto" : "smooth" });
-  $("#prev").onclick = () => push(-1); $("#next").onclick = () => push(1);
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-id]"); if (b && moved <= 6) watch(all.find(f => f.id == b.dataset.id));
-  });
+  /* Panels lean in as they arrive */
+  if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    $$("main .glass:not(.facts),.tile,section:not(.hero) h2").forEach(e => { e.classList.add("rise"); io.observe(e); }); }
+
+  /* The ID badge: a pendulum you can pull */
+  {
+    const b = $("#badge"), strap = b.querySelector(".strap"), card = b.querySelector(".card");
+    let a = calm ? 0 : .5, va = 0, d = 0, vd = 0, hold = null, was = scrollY, on = false, t0 = 0;
+    const step = t => {
+      const dt = Math.min(.033, (t - t0) / 1000 || .016); t0 = t;
+      if (hold) { a += (hold.a - a) * .35; d += (hold.d - d) * .35; va = vd = 0; }
+      else { va += (-26 * a - 1.1 * va) * dt; a += va * dt; vd += (-190 * d - 9 * vd) * dt; d += vd * dt; }
+      const sway = calm ? 0 : Math.sin(t / 1300) * .025;
+      b.style.transform = `rotate(${a + sway}rad)`; strap.style.transform = `scaleY(${1 + d / strap.offsetHeight})`; card.style.transform = `translateY(${d}px) rotate(${-va * .03}rad)`;
+      if (on) requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([e]) => { const w = on; on = e.isIntersecting; if (on && !w) requestAnimationFrame(step); }).observe($(".hero"));
+    if (!calm) addEventListener("scroll", () => { va += Math.max(-1.2, Math.min(1.2, (scrollY - was) * .006)); was = scrollY; }, { passive: true });
+    let g = null;
+    const pullTo = e => { const p = b.parentElement.getBoundingClientRect(), ox = p.left + b.offsetLeft + b.offsetWidth / 2, x = e.clientX - ox, y = Math.max(40, e.clientY - p.top); return [Math.atan2(-x, y), Math.hypot(x, y)]; };
+    card.onpointerdown = e => { card.setPointerCapture(e.pointerId); const [q, l] = pullTo(e); g = { q: a - q, l: d - l }; hold = { a, d }; e.preventDefault(); };
+    card.onpointermove = e => { if (!hold) return; const [q, l] = pullTo(e); hold.a = Math.max(-1.2, Math.min(1.2, q + g.q)); hold.d = Math.max(-20, Math.min(150, l + g.l)); };
+    card.onpointerup = card.onpointercancel = () => { hold = null; };
+  }
+
+  /* Dock and cursor */
+  {
+    const n = SITE.whatsapp.replace(/\D/g, "");
+    const I = {
+      wa: '<path d="M4 20l1.2-4.1A8.2 8.2 0 1 1 8.3 19z"/><path d="M9 8.6c-.3 2.7 3.7 6.7 6.4 6.4l.8-1.5-2-1.1-.9.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.9-1.1-2z" fill="currentColor" stroke="none"/>',
+      ig: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.7"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor" stroke="none"/>',
+      yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5l4 2.5-4 2.5z" fill="currentColor"/>',
+      film: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4"/>',
+      pen: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'
+    };
+    $("#dock").innerHTML = [[n && `https://wa.me/${n}`, "WhatsApp", "wa"], [SITE.instagram, "Instagram", "ig"], ["https://www.youtube.com/@kulmation", "Kulmation on YouTube", "yt"], ["#films", "Watch the films", "film"], ["#contact", "Enquire", "pen"]]
+      .filter(l => l[0]).map(([h, t, i]) => `<a href="${esc(h)}" aria-label="${esc(t)}"${h[0] == "#" ? "" : ' target="_blank" rel="noopener"'}><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg><span aria-hidden="true">${esc(t)}</span></a>`).join("");
+    if (mouse && !calm) {
+      const items = [...$("#dock").children], dot = $("#dot"); let x = 0, y = 0, cx = 0, cy = 0, run = false;
+      $("#dock").onpointermove = e => items.forEach(a => { const r = a.getBoundingClientRect(), q = Math.max(0, 1 - Math.abs(e.clientX - r.left - r.width / 2) / 110); a.style.setProperty("--s", 1 + q * .32); });
+      $("#dock").onpointerleave = () => items.forEach(a => a.style.setProperty("--s", 1));
+      const chase = () => { cx += (x - cx) * .2; cy += (y - cy) * .2; dot.style.transform = `translate(${cx}px,${cy}px)`; run = Math.abs(x - cx) + Math.abs(y - cy) > .3; if (run) requestAnimationFrame(chase); };
+      addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; dot.classList.add("on"); dot.classList.toggle("wide", !!e.target.closest?.("a,button,input,select,textarea,.badge")); if (!run) { run = true; requestAnimationFrame(chase); } }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => dot.classList.remove("on"));
+    }
+  }
+  place(); document.fonts?.ready.then(() => { scene.el = null; place(); });
+
+  /* Picking a service also sets the form */
+  $$("#jobs [data-kind]").forEach(a => a.onclick = () => { $("#f-kind").value = a.dataset.kind; });
 
   /* Pace and look */
   const demo = $("#demo"), looks = [["As delivered", "none"], ["Black and white", "grayscale(1) contrast(1.12)"], ["Faded film", "sepia(.38) saturate(.8) contrast(.88) brightness(1.08)"], ["Rich colour", "saturate(1.45) contrast(1.12)"]];
@@ -146,7 +263,10 @@
     $("#pace").setAttribute("aria-valuetext", mood());
     $("#marks").innerHTML = shots.map((_, j) => `<i class="${j == shot ? "on" : ""}" style="width:${every * 34}px"></i>`).join("");
   };
-  $("#pace").oninput = pace; pace();
+  $("#pace").oninput = () => { pace(); moodFace(); }; pace();
+  // his face follows the pace: soft for slow, gritted teeth for a full party
+  function moodFace() { const f = every > 2.1 ? "kiss" : every > 1.2 ? "hovered" : every > .7 ? "held" : "pulled"; $("#cut").dataset.face = f; if (scene.el == $("#cut")) scene.face = f; }
+  moodFace();
   const beat = t => { if (!on) return; if (t - since > every * 1000) cutTo(shot + 1); requestAnimationFrame(beat); };
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting == on) return;
@@ -163,6 +283,7 @@
   $("#city").textContent = SITE.city; $("#city").hidden = !SITE.city;
   $("#links").innerHTML = [[wa && `https://wa.me/${wa}`, "WhatsApp"], [SITE.email && `mailto:${SITE.email}`, SITE.email], [SITE.instagram, "Instagram"], [SITE.youtube, "YouTube"]]
     .filter(l => l[0]).map(([h, t]) => `<li><a href="${esc(h)}"${/^http/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a></li>`).join("");
+  if (SITE.instagram) { $("#insta").href = SITE.instagram; $("#insta").hidden = false; }
   $("#send").textContent = wa ? "Send on WhatsApp" : SITE.email ? "Send by email" : "Send enquiry";
   $("#form").onsubmit = e => {
     e.preventDefault();
@@ -170,6 +291,7 @@
     const text = [`Hi ${SITE.name}, I'm ${d.get("name")}.`, `I need: ${d.get("kind")}`, date && `Event date: ${date.split("-").reverse().join("/")}`, d.get("msg")].filter(Boolean).join("\n");
     if (wa) open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     else if (SITE.email) location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(d.get("kind") + " enquiry")}&body=${encodeURIComponent(text)}`;
+    $("#contact").dataset.face = scene.face = "kiss";
     $("#status").textContent = wa ? "WhatsApp is opening with your message. Press send there." : SITE.email ? "Your email app is opening with the message." : "Enquiries aren't connected yet. Add a WhatsApp number or email in config.js.";
   };
 }

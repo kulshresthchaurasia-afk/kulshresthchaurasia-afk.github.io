@@ -8,7 +8,7 @@ const SITE = {
   // Contact. Leave "" for anything you don't want to show.
   whatsapp: "918103879231",   // country code + number, digits only, e.g. "91XXXXXXXXXX"
   email: "",
-  instagram: "",  // full link
+  instagram: "https://www.instagram.com/kulmation/",  // full link
   youtube: "",    // full link
   city: "",
 
