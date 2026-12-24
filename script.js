@@ -2,7 +2,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const local = ["", "localhost", "127.0.0.1"].includes(location.hostname);
-  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, small = matchMedia("(max-width:820px)");
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, small = matchMedia("(max-width:820px)"), mouse = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const go = v => v.play().catch(() => {});
 
   $$("[data-name]").forEach(e => e.textContent = SITE.name);
@@ -74,7 +74,13 @@
 
   /* Players */
   const box = $("#player"), view = $("#view");
+  /* A film nobody opened lately takes the server seconds to find. Two bytes, asked for early, wake it up */
+  const woken = new Set(), full = f => f.link || `videos/${f.id}.mp4`;
+  const wake = f => { if (!f || f.drive || f.link || woken.has(f.id)) return; woken.add(f.id); fetch(full(f), { headers: { Range: "bytes=0-1" } }).then(r => r.body?.cancel()).catch(() => {}); };
+  let spare = null;
+  const warm = (f, much) => { if (!f || f.drive || f.link || spare?.f == f) return; spare = { f, el: Object.assign(document.createElement("video"), { preload: much ? "auto" : "metadata", src: full(f) }) }; };
   const watch = f => {
+    let cover;
     let el;
     const y = (f.link?.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})/) || [])[1], v = (f.link?.match(/vimeo\.com\/(\d+)/) || [])[1];
     if (f.drive || y || v) {
@@ -82,12 +88,18 @@
       el.src = f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/preview` : y ? `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${v}?autoplay=1`;
       el.allow = "autoplay; fullscreen; picture-in-picture"; el.allowFullscreen = true; el.title = f.title;
     } else {
-      el = document.createElement("video");
-      Object.assign(el, { src: f.link || `videos/${f.id}.mp4`, poster: `images/${f.id}.jpg`, controls: true, autoplay: true, playsInline: true });
+      el = spare?.f == f ? spare.el : Object.assign(document.createElement("video"), { src: full(f) });
+      spare = null; Object.assign(el, { poster: `images/${f.id}.jpg`, preload: "auto", controls: true, autoplay: true, playsInline: true });
+      if (!f.link) {   // his short preview plays until the film itself is moving
+        cover = document.createElement("div"); cover.className = "cover"; cover.innerHTML = "<span>Loading the full film</span>";
+        if (!calm) { const p = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, poster: el.poster, src: `previews/${f.id}.mp4` }); cover.prepend(p); go(p); }
+        const c = cover, off = () => { if (el.currentTime > 0 || el.error) { c.remove(); el.removeEventListener("timeupdate", off); } };
+        el.addEventListener("timeupdate", off); el.addEventListener("error", off); el.addEventListener("canplay", () => setTimeout(() => el.paused && c.remove(), 400), { once: true });
+      }
     }
     $("#ptitle").textContent = f.title;
     box.classList.toggle("tall", !!f.tall);
-    view.replaceChildren(el); film.pause(); box.showModal();
+    stopTile(); view.replaceChildren(...[el, cover].filter(Boolean)); film.pause(); box.showModal(); if (cover) go(el);
   };
   $("#close").onclick = () => box.close();
   box.onclick = e => { if (e.target == box) box.close(); };
@@ -107,7 +119,7 @@
     $("#ghost").style.transform = `translate(-50%,-50%) translateX(${-back * 18}%)`; $("#shade").style.opacity = 1 - back;
     if (el == scene.el) return;
     scene.el = el; scene.face = el.dataset.face; scene.touch = el == stops[0]; $("#stage").classList.toggle("ring", el.id == "orbit");
-    if (!calm) for (const k of ["zoom", "x", "y"]) scene[k] = +el.dataset[k];
+    if (!calm) { for (const k of ["zoom", "x", "y"]) scene[k] = +el.dataset[k]; if (el.id == "orbit" && innerWidth > 820) scene.zoom = Math.min(innerHeight * .95, innerWidth * .9) / Math.min(innerHeight * .95, innerWidth * .72); }
     $("#dock").classList.toggle("off", el.id == "contact");
     const a = links.find(l => l.hash == "#" + el.id);
     links.forEach(l => l == a ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
@@ -146,7 +158,8 @@
     const sec = $("#orbit"), work = SITE.films.flatMap((f, i) => [f, SITE.reels[i]]).filter(Boolean).slice(0, 8), n = work.length;
     $("#stage").insertAdjacentHTML("beforeend", work.map(f => `<button type="button" class="orb" data-id="${esc(f.id)}" aria-label="Play ${esc(f.title)}, ${esc(f.kind)}"><span class="pic"><img data-src="images/${esc(f.id)}.jpg" alt="" draggable="false"></span><strong>${esc(f.title)}</strong></button>`).join(""));
     const orbs = $$(".orb"), lim = v => Math.max(0, Math.min(1, v)), ease = t => t * t * (3 - 2 * t);
-    let drift = 0, push = 0, turn = null, drag = null, moved = 0, on = false, t0 = 0;
+    let drift = 0, push = 0, goal = null, rest = 0, shown = 0, drag = null, moved = 0, on = false, t0 = 0;
+    const gap = Math.PI * 2 / n;
     const film = (o, play) => {
       const v = o.querySelector("video"); if (!play) return v?.remove(); if (v) return;
       const c = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${o.dataset.id}.mp4` });
@@ -158,23 +171,39 @@
       const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t;
       const r = sec.getBoundingClientRect(), W = innerWidth, H = innerHeight, s = small.matches;
       const come = ease(lim((H * .75 - r.top) / (H * .75))), leave = ease(lim((r.bottom - H * .35) / (H * .65))), show = Math.min(come, leave);
-      if (!drag) { push *= Math.exp(-dt * 2.2); drift += (.16 + push) * dt; }
-      const to = -r.top / H * 1.7 + drift; turn = turn == null ? to : turn + (to - turn) * (1 - Math.exp(-dt * 9));
-      const RX = (s ? W * .66 : Math.min(W * .39, H * .74)) * (1 + (1 - show) * .9), RY = H * (s ? .13 : .235), w = s ? W * .42 : Math.min(W * .15, H * .25), cy = H * (s ? .53 : .525);
+      shown = show;
+      /* it turns by itself, by swipe or by the arrows; never by scrolling */
+      if (goal != null) { drift += (goal - drift) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - drift) < .004) { drift = goal; goal = null; rest = t + 2500; } }
+      else if (!drag) { push *= Math.exp(-dt * 2.2); drift += push * dt; if (t > rest && !box.open && !orbs.some(o => mouse && o.matches(":hover"))) drift -= .24 * dt; }
+      const turn = drift;
+      const w = s ? W * .42 : Math.min(W * .15, H * .19), RX = (s ? W * .66 : Math.min(W * .39, H * .74, W / 2 - 74 - w * .42)) * (1 + (1 - show) * .9), RY = H * .03, P = W <= 820, size = P ? Math.min(W * 1.42, H * .66) : Math.min(H * .95, W * .9);
+      /* around his shoulders: the cards start a clear gap below his chin on every screen */
+      const chin = (P ? 58 : Math.max(H * .42 - size * .4, H - size)) + size * .615, tall = (w * .625 + 46) * 1.04;
+      const cy = Math.max(P ? H * .605 : 0, chin + size * .055 + tall / 2 - RY);
       orbs.forEach((o, i) => {
         const a = i / n * Math.PI * 2 + turn, z = Math.cos(a), x = Math.sin(a), k = .8 + z * .24, seen = show > .02, near = z > .1 && show > .6;
         o.style.visibility = seen ? "visible" : "hidden"; o.style.width = w + "px"; o.style.zIndex = z > 0 ? 10 + Math.round(z * 20) : 1;
         o.style.opacity = show * (z < 0 ? 1 + z * .5 : 1); o.classList.toggle("far", z < .1); o.style.pointerEvents = near ? "auto" : "none"; o.tabIndex = near ? 0 : -1;
         o.style.transform = `translate(${W / 2 + x * RX}px,${cy + z * RY}px) translate(-50%,-50%) perspective(1100px) rotateY(${x * 32}deg) scale(${k})`;
         o.style.setProperty("--dim", z > 0 ? 0 : -z * .55);
-        if (!seen || z < .55) film(o, false); else if (z > (s ? .85 : .7)) film(o, true);
+        if (!seen || z < .55 || box.open) film(o, false); else if (z > (s ? .85 : .7)) { film(o, true); wake(find(o.dataset.id)); }
       });
       requestAnimationFrame(step);
     };
     hide();
     new IntersectionObserver(([e]) => { const w = on; on = e.isIntersecting; if (on && !w) requestAnimationFrame(step); }).observe(sec);
+    const spin = d => { push = 0; goal = (Math.round((goal ?? drift) / gap) + d) * gap; };
+    $("#prev").onclick = () => spin(1); $("#next").onclick = () => spin(-1);
+    /* swipe or drag anywhere around him; the mouse can still grab his face */
+    addEventListener("pointerdown", e => {
+      if (!on || shown < .6 || box.open || !e.target.closest("#stage") || (!e.target.closest(".orb") && e.pointerType == "mouse" && $("#stage").style.cursor)) return;
+      drag = { x: e.clientX, t: performance.now() }; moved = 0; push = 0; goal = null;
+    });
+    addEventListener("wheel", e => {   // two-finger swipe on a trackpad
+      if (!on || shown < .6 || box.open || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); goal = null; push = 0; drift -= e.deltaX / (innerWidth * .42); rest = performance.now() + 1500;
+    }, { passive: false });
     orbs.forEach(o => {
-      o.onpointerdown = e => { drag = { x: e.clientX, t: performance.now() }; moved = 0; push = 0; };
       o.onclick = e => { if (e.detail && moved > 7) e.stopPropagation(); };
     });
     addEventListener("pointermove", e => { if (!drag) return; const d = e.clientX - drag.x, q = d / (innerWidth * .42), now = performance.now(); moved += Math.abs(d); drift += q; push = push * .6 + q / Math.max(.008, (now - drag.t) / 1000) * .4; drag = { x: e.clientX, t: now }; }, { passive: true });
@@ -188,12 +217,14 @@
   $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length;
   let live = null;
   const stopTile = t => { if (t && t != live) return; live?.querySelector("video")?.remove(); live = null; };
+  let soon;
   const startTile = t => {
+    clearTimeout(soon); soon = setTimeout(() => live == t && warm(find(t.dataset.id), mouse), mouse ? 200 : 900);
     if (t == live || calm) return; stopTile(); live = t;
     const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${t.dataset.id}.mp4` });
     v.onplaying = () => v.classList.add("live"); t.querySelector(".pic").append(v); go(v);
   };
-  const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { wake(find(e.target.dataset.id)); io.unobserve(e.target); } }), { rootMargin: "300px 0px" }); $$(".tile").forEach(t => io.observe(t)); }
   if (mouse) $$(".tile").forEach(t => { t.onpointerenter = () => startTile(t); t.onpointerleave = () => stopTile(t); });
   else { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? startTile(e.target) : stopTile(e.target)), { rootMargin: "-46% 0px -46% 0px" }); $$(".tile").forEach(t => io.observe(t)); }
   $$(".tile").forEach(t => { t.onfocus = () => { if (t.matches(":focus-visible")) startTile(t); }; t.onblur = () => stopTile(t); });

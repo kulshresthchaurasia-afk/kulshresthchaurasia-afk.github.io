@@ -46,8 +46,8 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
     <p class="dare" id="dare">Go on, squish my face</p>
   </section>
 
-  <section class="orbit" id="orbit" data-face="hovered" data-zoom="1" data-x=".5" data-y=".45" aria-label="My videos, circling around me">
-    <p id="spin">Drag to spin. Tap a video to watch.</p>
+  <section class="orbit" id="orbit" data-face="hovered" data-zoom="1" data-x=".5" data-y=".42" aria-label="My videos, circling around me">
+    <div id="spin"><button type="button" id="prev" aria-label="Turn to the previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p>Swipe to spin. Tap to watch.</p><button type="button" id="next" aria-label="Turn to the next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </section>
 
   <section class="open" id="day" data-face="hovered" data-zoom="1.35" data-x=".5" data-y=".3">
