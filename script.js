@@ -4,6 +4,8 @@
   const local = ["", "localhost", "127.0.0.1"].includes(location.hostname);
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, small = matchMedia("(max-width:820px)"), mouse = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const go = v => v.play().catch(() => {});
+  /* taking a video off the page does not stop its download; this does */
+  const drop = v => { if (!v) return; v.remove(); if (v.tagName == "VIDEO") { v.pause(); v.removeAttribute("src"); v.load(); } };
 
   $$("[data-name]").forEach(e => e.textContent = SITE.name);
   document.title = `${SITE.name}, wedding film editor`;
@@ -18,12 +20,13 @@
   const film = $("#open"), scrub = $("#scrub");
   /* everything heavy waits until he is on screen */
   const bring = () => {
-    if (film.getAttribute("src")) return;
-    film.poster = $("#demo").poster = "images/opening.jpg"; film.src = clip;
+    if (film.poster) return;
+    film.poster = $("#demo").poster = "images/opening.jpg";
     $$(".orb img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
-    if (wanted && filmSeen) start();
   };
   setTimeout(() => bring(), 6000);
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); film.src = clip; if (wanted && filmSeen) start(); } }, { rootMargin: "90% 0px" });
+  near.observe(film);
   $("#strip").innerHTML = shots.map((s, i) => `<i style="flex:${s[2]} 1 0;background-position-x:${i / (shots.length - 1) * 100}%"></i>`).join("");
   const groups = [];
   shots.forEach((s, i) => groups.at(-1)?.[0] == s[0] ? (groups.at(-1)[1] += s[2], groups.at(-1)[2] = i) : groups.push([s[0], s[2], i]));
@@ -47,7 +50,7 @@
     $("#play").setAttribute("aria-label", film.paused ? "Play" : "Pause");
   };
   /* Sound: off until asked, because browsers and visitors both prefer it that way */
-  const start = () => film.play().catch(e => { if (!film.muted && e.name == "NotAllowedError") { film.muted = true; tell(); go(film); } });
+  const start = () => film.getAttribute("src") && film.play().catch(e => { if (!film.muted && e.name == "NotAllowedError") { film.muted = true; tell(); go(film); } });
   const tell = () => {
     $("#sound span").textContent = film.muted ? "Tap for sound" : "Mute"; $("#sound").classList.toggle("on", !film.muted);
     $("#sound path").setAttribute("d", film.muted ? "M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5" : "M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M18.5 6.5q5.5 5.5 0 11");
@@ -78,7 +81,7 @@
   const woken = new Set(), full = f => f.link || `videos/${f.id}.mp4`;
   const wake = f => { if (!f || f.drive || f.link || woken.has(f.id)) return; woken.add(f.id); fetch(full(f), { headers: { Range: "bytes=0-1" } }).then(r => r.body?.cancel()).catch(() => {}); };
   let spare = null;
-  const warm = (f, much) => { if (!f || f.drive || f.link || spare?.f == f) return; spare = { f, el: Object.assign(document.createElement("video"), { preload: much ? "auto" : "metadata", src: full(f) }) }; };
+  const warm = (f, much) => { if (!f || f.drive || f.link || spare?.f == f || box.open) return; drop(spare?.el); spare = { f, el: Object.assign(document.createElement("video"), { preload: much ? "auto" : "metadata", src: full(f) }) }; };
   const watch = f => {
     let cover;
     let el;
@@ -89,12 +92,12 @@
       el.allow = "autoplay; fullscreen; picture-in-picture"; el.allowFullscreen = true; el.title = f.title;
     } else {
       el = spare?.f == f ? spare.el : Object.assign(document.createElement("video"), { src: full(f) });
-      spare = null; Object.assign(el, { poster: `images/${f.id}.jpg`, preload: "auto", controls: true, autoplay: true, playsInline: true });
+      if (spare?.f != f) drop(spare?.el); spare = null; Object.assign(el, { poster: `images/${f.id}.jpg`, preload: "auto", controls: true, autoplay: true, playsInline: true });
       if (!f.link) {   // his short preview plays until the film itself is moving
         cover = document.createElement("div"); cover.className = "cover"; cover.innerHTML = "<span>Loading the full film</span>";
         if (!calm) { const p = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, poster: el.poster, src: `previews/${f.id}.mp4` }); cover.prepend(p); go(p); }
-        const c = cover, off = () => { if (el.currentTime > 0 || el.error) { c.remove(); el.removeEventListener("timeupdate", off); } };
-        el.addEventListener("timeupdate", off); el.addEventListener("error", off); el.addEventListener("canplay", () => setTimeout(() => el.paused && c.remove(), 400), { once: true });
+        const c = cover, gone = () => { drop(c.querySelector("video")); c.remove(); }, off = () => { if (el.currentTime > 0 || el.error) { gone(); el.removeEventListener("timeupdate", off); el.removeEventListener("error", off); } };
+        el.addEventListener("timeupdate", off); el.addEventListener("error", off); el.addEventListener("canplay", () => setTimeout(() => el.paused && gone(), 400), { once: true });
       }
     }
     $("#ptitle").textContent = f.title;
@@ -103,7 +106,7 @@
   };
   $("#close").onclick = () => box.close();
   box.onclick = e => { if (e.target == box) box.close(); };
-  box.onclose = () => { view.replaceChildren(); if (wanted && filmSeen) start(); };
+  box.onclose = () => { view.querySelectorAll("video").forEach(drop); view.replaceChildren(); if (wanted && filmSeen) start(); };
 
   if (calm) document.documentElement.classList.add("calm");
   const all = [...SITE.films, ...SITE.reels, ...SITE.other], find = id => all.find(f => f.id == id);
@@ -161,7 +164,7 @@
     let drift = 0, push = 0, goal = null, rest = 0, shown = 0, drag = null, moved = 0, on = false, t0 = 0;
     const gap = Math.PI * 2 / n;
     const film = (o, play) => {
-      const v = o.querySelector("video"); if (!play) return v?.remove(); if (v) return;
+      const v = o.querySelector("video"); if (!play) return drop(v); if (v) return;
       const c = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${o.dataset.id}.mp4` });
       c.onplaying = () => c.classList.add("live"); o.querySelector(".pic").append(c); go(c);
     };
@@ -216,7 +219,7 @@
   $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join("");
   $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length;
   let live = null;
-  const stopTile = t => { if (t && t != live) return; live?.querySelector("video")?.remove(); live = null; };
+  const stopTile = t => { if (t && t != live) return; drop(live?.querySelector("video")); live = null; };
   let soon;
   const startTile = t => {
     clearTimeout(soon); soon = setTimeout(() => live == t && warm(find(t.dataset.id), mouse), mouse ? 200 : 900);
