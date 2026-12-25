@@ -161,5 +161,7 @@ const startCutMe = (() => {
     await t; if (on && !src && !film) spin(7, 900 + 900 * idx, .95);
   };
   open.warm = warm;
+  /* the song and the first stills are small: fetch them once the page has settled, so the tag opens with sound */
+  addEventListener("load", () => setTimeout(() => { if (navigator.connection?.saveData) return; song(); LAYERS.forEach(l => l.clip && pic(DIR + l.clip + ".jpg")); }, 2500));
   return open;
 })();
