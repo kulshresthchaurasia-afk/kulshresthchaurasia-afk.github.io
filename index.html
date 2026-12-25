@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wedding film editor</title>
-<meta name="description" content="Wedding film editor. Trailers, teasers, full wedding films and reels, plus events, podcasts and visual effects.">
+<meta name="description" content="Wedding film editor. Trailers, teasers, full wedding films and reels, plus events, podcasts, visual effects and interactive websites.">
 <meta name="theme-color" content="#120203">
 <meta property="og:title" content="Kulshresth Chaurasia, wedding film editor">
 <meta property="og:description" content="Editor and creator. Wedding films, teasers and reels, with Claude AI in the toolkit.">
@@ -67,8 +67,8 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
   </section>
 
   <section id="jobs" data-face="smile" data-zoom="1.45" data-x=".5" data-y=".42">
-    <h2>What I can edit</h2>
-    <div class="jobs"><a class="glass" href="#contact" data-kind="Full wedding film"><h3>Full wedding films</h3><p>Every function in one film, from the haldi to the vidaai. The two on this page run about 15 minutes each.</p></a><a class="glass" href="#contact" data-kind="Wedding trailer or teaser"><h3>Trailers and teasers</h3><p>One to five minutes that make people ask for the full film.</p></a><a class="glass" href="#contact" data-kind="Pre-wedding film"><h3>Pre-wedding films</h3><p>Your story before the big day, cut to the song you choose.</p></a><a class="glass" href="#contact" data-kind="Reels"><h3>Reels</h3><p>Short, vertical or wide, ready to post.</p></a><a class="glass" href="#contact" data-kind="Something else"><h3>Events, podcasts and VFX</h3><p>Birthdays, garba nights, podcast clips with captions, and visual effects.</p></a><a class="glass" href="#contact" data-kind="AI animated video"><h3>AI animated video</h3><p>Animated shorts made with Claude AI, like the ones on my page, Kulmation.</p></a></div>
+    <h2>What I can make</h2>
+    <div class="jobs"><a class="glass" href="#contact" data-kind="Full wedding film"><h3>Full wedding films</h3><p>Every function in one film, from the haldi to the vidaai. The two on this page run about 15 minutes each.</p></a><a class="glass" href="#contact" data-kind="Wedding trailer or teaser"><h3>Trailers and teasers</h3><p>One to five minutes that make people ask for the full film.</p></a><a class="glass" href="#contact" data-kind="Pre-wedding film"><h3>Pre-wedding films</h3><p>Your story before the big day, cut to the song you choose.</p></a><a class="glass" href="#contact" data-kind="Reels"><h3>Reels</h3><p>Short, vertical or wide, ready to post.</p></a><a class="glass" href="#contact" data-kind="Something else"><h3>Events, podcasts and VFX</h3><p>Birthdays, garba nights, podcast clips with captions, and visual effects.</p></a><a class="glass" href="#contact" data-kind="AI animated video"><h3>AI animated video</h3><p>Animated shorts made with Claude AI, like the ones on my page, Kulmation.</p></a><a class="glass site" id="website" href="#contact" data-kind="Interactive website"><h3>Interactive websites</h3><p>A site people play with, like this one. I design and build it for your business, for phone and laptop, with enquiries going straight to your WhatsApp.</p><span>Ask for a website</span></a></div>
   </section>
 
   <section id="cut" data-face="pulled" data-zoom="1.6" data-x=".5" data-y=".46">
@@ -96,12 +96,12 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 
   <section id="contact" data-face="smile" data-zoom="1.7" data-x=".5" data-y=".46">
     <div class="glass contact">
-      <div><h2>Let’s talk</h2><p>Share the date, how much footage there is and when you need the film. I will reply with a price and a delivery date.</p><p id="city"></p><ul id="links"></ul></div>
+      <div><h2>Let’s talk</h2><p><span id="l-talk">Share the date, how much footage there is and when you need the film.</span> I will reply with a price and a delivery date.</p><p id="city"></p><ul id="links"></ul></div>
     <form id="form">
       <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
-      <label for="f-kind">What needs editing?<select id="f-kind" name="kind"><option>Full wedding film</option><option>Wedding trailer or teaser</option><option>Pre-wedding film</option><option>Reels</option><option>Event film</option><option>Podcast or YouTube</option><option>AI animated video</option><option>Something else</option></select></label>
-      <label for="f-date">Event date, if there is one<input id="f-date" name="date" type="date"></label>
-      <label class="wide" for="f-msg">About the footage<textarea id="f-msg" name="msg" rows="4" placeholder="How many days, how many cameras, and when you need it"></textarea></label>
+      <label for="f-kind">What do you need?<select id="f-kind" name="kind"><option>Full wedding film</option><option>Wedding trailer or teaser</option><option>Pre-wedding film</option><option>Reels</option><option>Event film</option><option>Podcast or YouTube</option><option>AI animated video</option><option>Interactive website</option><option>Something else</option></select></label>
+      <label for="f-date" id="l-date">Event date, if there is one<input id="f-date" name="date" type="date"></label>
+      <label class="wide" for="f-msg"><span id="l-msg">About the footage</span><textarea id="f-msg" name="msg" rows="4" placeholder="How many days, how many cameras, and when you need it"></textarea></label>
       <button class="btn" id="send">Send enquiry</button>
       <p id="status" role="status"></p>
     </form>

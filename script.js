@@ -290,7 +290,19 @@
   place(); document.fonts?.ready.then(() => { scene.el = null; place(); });
 
   /* Picking a service also sets the form */
-  $$("#jobs [data-kind]").forEach(a => a.onclick = () => { $("#f-kind").value = a.dataset.kind; });
+  $$("#jobs [data-kind]").forEach(a => a.onclick = () => { $("#f-kind").value = a.dataset.kind; asks(); });
+  /* a website needs different questions from a film */
+  const filmHint = $("#f-msg").placeholder;
+  const asks = () => {
+    const web = $("#f-kind").value == "Interactive website";
+    $("#l-date").hidden = web; if (web) $("#f-date").value = "";
+    $("#l-msg").textContent = web ? "About your business" : "About the footage";
+    $("#f-msg").placeholder = web ? "What you do, what the site should show, and when you need it" : filmHint;
+    $("#l-talk").textContent = web ? "Tell me what you do, what the website should show and when you need it." : "Share the date, how much footage there is and when you need the film.";
+  };
+  $("#f-kind").onchange = asks;
+  /* a shared link such as /#website lands properly once the page has its full height */
+  if (location.hash == "#website") addEventListener("load", () => setTimeout(() => $("#website").scrollIntoView({ behavior: "instant" }), 300));
 
   /* Pace and look */
   const demo = $("#demo"), looks = [["As delivered", "none"], ["Black and white", "grayscale(1) contrast(1.12)"], ["Faded film", "sepia(.38) saturate(.8) contrast(.88) brightness(1.08)"], ["Rich colour", "saturate(1.45) contrast(1.12)"]];
@@ -325,7 +337,7 @@
     if (on) { if (!demo.src) demo.src = clip; go(demo); cutTo(shot); requestAnimationFrame(beat); } else demo.pause();
   }, { threshold: .3 }).observe(demo);
   $("#use").onclick = () => {
-    const line = `Feel: ${mood()}, a cut about every ${every.toFixed(1)} seconds, ${looks[look][0].toLowerCase()} look.`, m = $("#f-msg");
+    const line = `Feel: ${mood()}, a cut about every ${every.toFixed(1)} seconds, ${looks[look][0].toLowerCase()} look.`, m = $("#f-msg"); if ($("#f-kind").value == "Interactive website") { $("#f-kind").selectedIndex = 0; asks(); }
     m.value = [line, ...m.value.split("\n").filter(l => l && !l.startsWith("Feel: "))].join("\n");
   };
 

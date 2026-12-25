@@ -89,6 +89,7 @@ html:not(.calm) .badge:not(.far) .tug{animation:tug 2.4s ease-in-out infinite}@k
 .tile strong{display:block;margin:12px 6px 0;font:400 23px/1.15 var(--tall)}.big strong{font-size:30px}.tile small{margin:0 6px;font-size:16px;color:var(--soft)}
 
 .jobs,.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.jobs .site{grid-column:1/-1;scroll-margin-top:32svh;min-height:0;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:30px;background:linear-gradient(100deg,#e0121de6,#7d0a11e6);border-color:#ffffff40}.jobs .site p{max-width:62ch}.jobs .site span{grid-area:1/2/3/3;padding:12px 22px;border-radius:10px;background:#fff;color:#a90c15;font-weight:600;white-space:nowrap}
 .jobs a{display:grid;gap:10px;align-content:start;padding:26px;text-decoration:none;min-height:190px;transition:background .25s,border-color .25s}.jobs a:hover{background:var(--red);border-color:var(--red)}.jobs p{color:#f0e4e4}
 .who article{display:grid;gap:12px;align-content:start;justify-items:start;padding:10px 10px 22px}.who article>:not(img){margin-inline:12px}.who img{height:auto;aspect-ratio:1;border-radius:11px;filter:grayscale(1) contrast(1.1);transition:filter .4s}.who article:hover img{filter:none}
 
@@ -134,7 +135,7 @@ dialog.tall{width:min(96vw,calc((94vh - 60px)*9/16))}dialog::backdrop{background
   .facts,.dare{display:none}.reel{max-width:none}
   section{margin-bottom:46svh}
   .tiles,.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.big{grid-template-columns:minmax(0,1fr)}.tile strong{font-size:20px}.big strong{font-size:28px}
-  .jobs,.who,.cut,.contact{grid-template-columns:minmax(0,1fr)}.jobs a{min-height:0;padding:20px}.desk{padding:0 6px 8px}
+  .jobs,.who,.cut,.contact{grid-template-columns:minmax(0,1fr)}.jobs a{min-height:0;padding:20px}.jobs .site{grid-template-columns:minmax(0,1fr)}.jobs .site span{grid-area:auto;justify-self:start}.desk{padding:0 6px 8px}
 }
 @media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}#names{font-size:14px}#names span{overflow:visible;visibility:hidden}#names .on{visibility:visible}}
 .calm{scroll-behavior:auto}.calm *{animation:none!important;transition:none!important}
