@@ -22,6 +22,9 @@ const startCutMe = (() => {
     song();
   };
 
+  /* closing gives the connection back, or the next film a visitor opens waits behind these clips */
+  const rest = () => { Object.keys(clips).forEach(k => { const v = clips[k]; v.pause(); v.remove(); v.removeAttribute("src"); v.load(); delete clips[k]; }); ready = false; };
+
   /* Sound: the song starts muffled and opens up a little with every cut */
   let ac, buf, src, low, vol, quiet = false, asked;
   const song = () => asked ||= fetch(DIR + "song.m4a").then(r => r.arrayBuffer()).catch(() => null);
@@ -152,7 +155,7 @@ const startCutMe = (() => {
   $("[data-shut]").onclick = () => box.close();
   $(".ends .red").onclick = () => { box.close(); opts.onTalk?.(); };
   $(".ends .btn:not(.red)").onclick = () => { reset(); box.focus(); };
-  box.onclose = () => { on = false; hush(); ac?.suspend(); Object.values(clips).forEach(v => v.pause()); opts.onClose?.(); };
+  box.onclose = () => { on = false; hush(); ac?.suspend(); rest(); opts.onClose?.(); };
   $(".reelbar").innerHTML = "<i></i>".repeat(6); box.tabIndex = -1;
 
   const open = async o => {
