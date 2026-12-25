@@ -63,7 +63,7 @@
     film.volume = 0; up(); wanted = true; start();
   };
   tell();
-  document.addEventListener("visibilitychange", () => { if (document.hidden) film.pause(); else if (wanted && filmSeen && !box.open) start(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) film.pause(); else if (wanted && filmSeen && !document.querySelector("dialog[open]")) start(); });
   film.onplay = () => { icon(); loop(); }; film.onpause = icon;
   let wanted = !calm, target = null;
   const seek = () => { if (target != null && !film.seeking) { film.currentTime = target; target = null; } };
@@ -252,9 +252,18 @@
     if (!calm) addEventListener("scroll", () => { va += Math.max(-1.2, Math.min(1.2, (scrollY - was) * .006)); was = scrollY; }, { passive: true });
     let g = null;
     const pullTo = e => { const p = b.parentElement.getBoundingClientRect(), ox = p.left + b.offsetLeft + b.offsetWidth / 2, x = e.clientX - ox, y = Math.max(40, e.clientY - p.top); return [Math.atan2(-x, y), Math.hypot(x, y)]; };
-    card.onpointerdown = e => { card.setPointerCapture(e.pointerId); const [q, l] = pullTo(e); g = { q: a - q, l: d - l }; hold = { a, d }; e.preventDefault(); };
-    card.onpointermove = e => { if (!hold) return; const [q, l] = pullTo(e); hold.a = Math.max(-1.2, Math.min(1.2, q + g.q)); hold.d = Math.max(-20, Math.min(150, l + g.l)); };
-    card.onpointerup = card.onpointercancel = () => { hold = null; };
+    /* pull it, let go, and the card grows into cutme.js: visitors slice their way through who he is */
+    const FAR = 70, tug = $("#tug");
+    const meet = () => { film.pause(); startCutMe({ from: card.getBoundingClientRect(), tilt: a, calm, onTalk: () => $("#contact").scrollIntoView({ behavior: calm ? "auto" : "smooth" }), onClose: () => { if (wanted && filmSeen) start(); } }); };
+    let far = false, moved = 0, sx = 0, sy = 0;
+    const cue = v => { if (v == far) return; far = v; b.classList.toggle("far", v); tug.textContent = v ? "Let go" : "Pull me"; if (v) navigator.vibrate?.(12); };
+    card.onpointerenter = () => startCutMe.warm();
+    card.onkeydown = e => { if (e.key == "Enter" || e.key == " ") { e.preventDefault(); meet(); } };
+    card.onpointerdown = e => { if (e.button) return; startCutMe.warm(); moved = 0; sx = e.clientX; sy = e.clientY; card.setPointerCapture(e.pointerId); const [q, l] = pullTo(e); g = { q: a - q, l: d - l }; hold = { a, d }; e.preventDefault(); };
+    card.onpointermove = e => { if (!hold) return; const [q, l] = pullTo(e); hold.a = Math.max(-1.2, Math.min(1.2, q + g.q)); hold.d = Math.max(-20, Math.min(150, l + g.l)); moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy)); cue(hold.d > FAR); };
+    card.onpointerup = () => { if (!hold) return; const play = far; hold = null; cue(false); if (play) meet(); };
+    card.onclick = () => { if (moved < 6) meet(); };   // a plain tap works too
+    card.onpointercancel = () => { hold = null; cue(false); };
   }
 
   /* Dock and cursor */

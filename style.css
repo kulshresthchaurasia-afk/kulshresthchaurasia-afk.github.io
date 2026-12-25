@@ -57,11 +57,19 @@ section{padding:0 var(--pad);margin-bottom:58svh}
 .intro{position:absolute;left:var(--pad);bottom:clamp(96px,14svh,150px);width:min(33vw,480px);display:grid;gap:16px}
 h1{font-size:clamp(58px,min(6.7vw,14svh),124px);line-height:1.02;text-wrap:wrap}h1 span{display:block;font:400 .42em/1.1 "Kaushan Script",cursive;text-transform:none;margin-bottom:.08em}
 .roles{color:var(--hot);font-weight:700;font-size:20px}
-.badge{position:absolute;right:calc(var(--pad) + 2vw);top:-20px;width:clamp(170px,16vw,250px);transform-origin:50% 0}
+.badge{position:absolute;z-index:3;right:calc(var(--pad) + 2vw);top:-20px;width:clamp(170px,16vw,250px);transform-origin:50% 0}
 .strap{display:block;width:17%;height:clamp(120px,19svh,170px);margin:auto;background:linear-gradient(90deg,#8d0a11,#ee2430 45%,#8d0a11);transform-origin:50% 0}
-.card{position:relative;margin-top:-6px;padding:8px;border-radius:16px;background:linear-gradient(135deg,#fff,#b9b4b4 40%,#f4f2f2 60%,#9d9797);box-shadow:0 30px 60px -20px #000c;cursor:grab;touch-action:pan-y;transform-origin:50% 0}.card:active{cursor:grabbing}
+.card{position:relative;margin-top:-6px;padding:8px;border-radius:16px;background:linear-gradient(135deg,#fff,#b9b4b4 40%,#f4f2f2 60%,#9d9797);box-shadow:0 30px 60px -20px #000c;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:50% 0}.card:active{cursor:grabbing}
 .hole{position:absolute;z-index:1;left:50%;top:-12px;width:30%;height:20px;margin-left:-15%;border-radius:6px;background:linear-gradient(#e9e6e6,#8f8989)}
 .card .pic{aspect-ratio:5/6;overflow:hidden;border-radius:10px 10px 0 0;background:radial-gradient(circle at 50% 40%,#d1111c,#3d0508)}.card img{object-position:50% 100%;height:112%;pointer-events:none}
+.tug{position:absolute;left:50%;top:100%;translate:-50% 0;margin:12px 0 0;padding-bottom:20px;white-space:nowrap;font:600 17px/1 Outfit,sans-serif;text-shadow:0 1px 10px #120203;pointer-events:none}.tug::after{content:"";position:absolute;left:50%;bottom:4px;width:9px;height:9px;margin-left:-5px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}.far .tug::after{rotate:225deg;bottom:-1px}.far .tug{color:#ffd9d6}
+html:not(.calm) .badge:not(.far) .tug{animation:tug 2.4s ease-in-out infinite}@keyframes tug{0%,55%,100%{transform:none}70%{transform:translateY(9px)}82%{transform:none}}
+#cutme{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:#120203;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#cutme canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cutme video{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+.say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tops{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;display:flex;gap:8px}.tops .btn{min-height:44px;padding:6px 16px}
+.how{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px));max-width:none;text-align:center;font-weight:600;font-size:19px;text-shadow:0 1px 12px #000;pointer-events:none;transition:opacity .3s}
+.reelbar{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 20px));translate:-50% 0;display:flex;gap:4px;width:min(560px,88vw);height:22px;pointer-events:none}.reelbar i{flex:1;border-radius:5px;background:#ffffff2e;overflow:hidden}.reelbar i::after{content:"";display:block;height:100%;background:var(--red);border-radius:5px;transform:scaleX(var(--k,0));transform-origin:0 0;transition:transform .35s}.film .reelbar i::after{transition:none}
+#cutme .ends{position:absolute;inset:auto 0 auto;width:auto;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));display:flex;justify-content:center;gap:10px;opacity:0;visibility:hidden;translate:0 20px;transition:.5s}#cutme.done .ends{opacity:1;visibility:visible;translate:0 0}.done .how{opacity:0}
 .tag{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px;background:var(--red);border-radius:0 0 10px 10px}.tag b{font:400 17px/1 var(--tall);text-transform:uppercase;background:#fff;color:#a90c15;padding:5px 8px;border-radius:4px}.tag em{font:400 19px/1 "Kaushan Script",cursive}
 .facts{position:absolute;right:var(--pad);bottom:clamp(96px,14svh,150px);display:flex;gap:26px;padding:16px 22px}.facts p{line-height:1.25;max-width:5.6em}.facts b{display:block;font:400 52px/1 var(--tall);color:var(--hot)}
 .dare{position:absolute;left:0;right:0;bottom:92px;margin:auto;max-width:none;text-align:center;font:400 26px/1.2 "Kaushan Script",cursive;text-shadow:0 2px 12px #000}
@@ -122,7 +130,7 @@ dialog.tall{width:min(96vw,calc((94vh - 60px)*9/16))}dialog::backdrop{background
   .shade{background:linear-gradient(0deg,#120203 12%,#120203d9 36%,#0000 62%)}
   .ghost{top:34%;font-size:44vw}
   .intro{left:var(--pad);right:var(--pad);width:auto;bottom:88px;gap:10px}h1{font-size:min(15.5vw,9.5svh)}.roles{font-size:18px}
-  .badge{width:92px;right:14px;top:0}.strap{height:92px}.card{padding:4px;border-radius:10px}.hole{height:12px;top:-7px}.tag{justify-content:center;padding:6px}.tag b{font-size:13px;padding:3px 5px}.tag em{display:none}
+  .badge{width:92px;right:14px;top:0}.strap{height:92px}.card{padding:4px;border-radius:10px}.hole{height:12px;top:-7px}.tag{justify-content:center;padding:6px}.tag b{font-size:13px;padding:3px 5px}.tag em{display:none}.tug{font-size:15px;margin-top:9px}
   .facts,.dare{display:none}.reel{max-width:none}
   section{margin-bottom:46svh}
   .tiles,.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.big{grid-template-columns:minmax(0,1fr)}.tile strong{font-size:20px}.big strong{font-size:28px}

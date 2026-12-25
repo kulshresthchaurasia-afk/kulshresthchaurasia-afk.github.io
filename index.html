@@ -41,7 +41,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
       <p>I edit wedding films, from the first haldi petal to the last firework. You lived it once. I help you live it again.</p>
       <div class="acts"><a class="btn red" href="#contact">Get in touch</a><a class="btn" href="#films">Watch the films</a></div>
     </div>
-    <div class="badge" id="badge" aria-hidden="true"><i class="strap"></i><div class="card"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" crossorigin="anonymous" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div></div></div>
+    <div class="badge" id="badge"><i class="strap"></i><div class="card" role="button" tabindex="0" aria-label="Open my interactive introduction"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" crossorigin="anonymous" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div><p class="tug" id="tug" aria-hidden="true">Pull me</p></div></div>
     <div class="facts glass"><p><b id="nf"></b> wedding films</p><p><b id="nr"></b> reels and edits</p></div>
     <p class="dare" id="dare">Go on, squish my face</p>
   </section>
@@ -113,9 +113,11 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 <footer><span data-name></span><a href="#top">Back to top</a></footer>
 <div class="dock" id="dock" role="group" aria-label="Quick links"></div>
 <i class="dot" id="dot" aria-hidden="true"></i>
+<dialog id="cutme" aria-label="Cut your way through my introduction"><canvas aria-hidden="true"></canvas><p class="say" role="status"></p><div class="reelbar" aria-hidden="true"></div><p class="how"></p><div class="ends"><button type="button" class="btn red">Get in touch</button><button type="button" class="btn">Cut again</button></div><div class="tops"><button type="button" class="btn" data-mute>Sound on</button><button type="button" class="btn" data-shut>Close</button></div></dialog>
 <dialog id="player" aria-label="Film player"><div class="bar2"><strong id="ptitle"></strong><button type="button" id="close">Close</button></div><div id="view"></div></dialog>
 <script src="config.js"></script>
 <script src="squish.js"></script>
+<script src="cutme.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
