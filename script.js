@@ -302,7 +302,11 @@
   };
   $("#f-kind").onchange = asks;
   /* a shared link such as /#website lands properly once the page has its full height */
-  if (location.hash == "#website") addEventListener("load", () => setTimeout(() => $("#website").scrollIntoView({ behavior: "instant" }), 300));
+  if (location.hash == "#website") {
+    let mine = true; const land = () => { if (mine) $("#website").scrollIntoView({ behavior: "instant" }); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, () => { mine = false; }, { once: true, passive: true }));
+    requestAnimationFrame(land); [300, 1000, 2500].forEach(t => setTimeout(land, t)); addEventListener("load", () => setTimeout(land, 100));
+  }
 
   /* Pace and look */
   const demo = $("#demo"), looks = [["As delivered", "none"], ["Black and white", "grayscale(1) contrast(1.12)"], ["Faded film", "sepia(.38) saturate(.8) contrast(.88) brightness(1.08)"], ["Rich colour", "saturate(1.45) contrast(1.12)"]];
