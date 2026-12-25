@@ -18,12 +18,14 @@ const startCutMe = (() => {
   const warm = () => {
     if (ready) return; ready = true;
     ["smile", "held", "pulled", "dazed", "kiss", "hovered"].forEach(f => pic(`images/face/${f}.webp`)); pic("images/me-dog.jpg");
-    LAYERS.forEach(l => { if (!l.clip) return; pic(DIR + l.clip + ".jpg"); const v = clips[l.clip] = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto", src: DIR + l.clip + ".mp4" }); v.setAttribute("aria-hidden", "true"); box.append(v); });
+    LAYERS.forEach(l => l.clip && pic(DIR + l.clip + ".jpg"));
     song();
   };
+  /* the moving clips only load once the intro is really open */
+  const roomFor = () => LAYERS.forEach(l => { if (!l.clip || clips[l.clip]) return; const v = clips[l.clip] = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto", src: DIR + l.clip + ".mp4" }); v.setAttribute("aria-hidden", "true"); box.append(v); });
 
   /* closing gives the connection back, or the next film a visitor opens waits behind these clips */
-  const rest = () => { Object.keys(clips).forEach(k => { const v = clips[k]; v.pause(); v.remove(); v.removeAttribute("src"); v.load(); delete clips[k]; }); ready = false; };
+  const rest = () => { Object.keys(clips).forEach(k => { const v = clips[k]; v.pause(); v.remove(); v.removeAttribute("src"); v.load(); delete clips[k]; }); };
 
   /* Sound: the song starts muffled and opens up a little with every cut */
   let ac, buf, src, low, vol, quiet = false, asked;
@@ -159,7 +161,7 @@ const startCutMe = (() => {
   $(".reelbar").innerHTML = "<i></i>".repeat(6); box.tabIndex = -1;
 
   const open = async o => {
-    if (box.open) return; opts = o; warm(); const t = tune(); box.showModal(); box.focus(); size(); reset(); on = true; requestAnimationFrame(frame);
+    if (box.open) return; opts = o; warm(); roomFor(); const t = tune(); box.showModal(); box.focus(); size(); reset(); on = true; requestAnimationFrame(frame);
     const r = o.from; if (!o.calm && r) box.animate([{ transform: `translate(${r.left + r.width / 2 - W / 2}px,${r.top + r.height / 2 - H / 2}px) rotate(${o.tilt}rad) scale(${r.width / W},${r.height / H})`, borderRadius: "60px" }, { transform: "none", borderRadius: "0" }], { duration: 520, easing: "cubic-bezier(.2,.9,.25,1)" });
     await t; if (on && !src && !film) spin(7, 900 + 900 * idx, .95);
   };
