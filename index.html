@@ -31,7 +31,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 </div>
 <div class="shade" id="shade" aria-hidden="true"></div>
 <header><a class="brand" href="#top" data-name></a>
-  <nav aria-label="Main" id="nav"><i id="pill" aria-hidden="true"></i><a href="#films">Films</a><a href="#reels">Reels</a><a href="#news">News</a><a href="#jobs">Services</a><a href="#cut">Try a cut</a><a href="#who">About</a><a href="#contact">Enquire</a></nav>
+  <nav aria-label="Main" id="nav"><i id="pill" aria-hidden="true"></i><a href="#news">News</a><a href="#films">Weddings</a><a href="#reels">Reels</a><a href="#jobs">Services</a><a href="#cut">Try a cut</a><a href="#who">About</a><a href="#contact">Enquire</a></nav>
 </header>
 <main id="top">
   <section class="hero" data-face="smile" data-zoom="1" data-x=".5" data-y=".45">
@@ -39,7 +39,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
       <h1><span>Hello, I’m</span> Kulshresth<br>Chaurasia</h1>
       <p class="roles">Editor. Creator. Storyteller.</p>
       <p>I edit all kinds of videos: news and documentaries, wedding films, reels, podcasts and events. If you have the footage, I will find the story in it.</p>
-      <div class="acts"><a class="btn red" href="#contact">Get in touch</a><a class="btn" href="#films">Watch the films</a></div>
+      <div class="acts"><a class="btn red" href="#contact">Get in touch</a><a class="btn" href="#news">Watch my work</a></div>
     </div>
     <div class="badge" id="badge"><i class="strap"></i><div class="card" role="button" tabindex="0" aria-label="Open my interactive introduction"><i class="hole"></i><div class="pic"><img src="images/face/smile.webp" crossorigin="anonymous" alt="" draggable="false"></div><div class="tag"><b>Kulshresth</b><em>Editor</em></div><p class="tug" id="tug" aria-hidden="true">Pull me</p></div></div>
     <div class="facts glass"><p><b id="nf"></b> wedding films</p><p><b id="nr"></b> reels and edits</p><p><b id="nn"></b> news videos</p></div>
@@ -48,6 +48,12 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 
   <section class="orbit" id="orbit" data-face="hovered" data-zoom="1" data-x=".5" data-y=".42" aria-label="My videos, circling around me">
     <div id="spin"><button type="button" id="prev" aria-label="Turn to the previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p>Swipe to spin. Tap to watch.</p><button type="button" id="next" aria-label="Turn to the next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </section>
+
+  <section id="news" data-face="held" data-zoom="1.5" data-x=".5" data-y=".42">
+    <h2>News and documentaries</h2>
+    <p class="lead">My work for Raj Express. My role is under each video.</p>
+    <div class="tiles big five" id="newslist"></div>
   </section>
 
   <section class="open" id="day" data-face="hovered" data-zoom="1.35" data-x=".5" data-y=".3">
@@ -66,12 +72,6 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
     <div class="tiles" id="reellist"></div>
   </section>
 
-  <section id="news" data-face="held" data-zoom="1.5" data-x=".5" data-y=".42">
-    <h2>News and documentaries</h2>
-    <p class="lead">Edited or filmed by me for Raj Express.</p>
-    <div class="tiles big five" id="newslist"></div>
-  </section>
-
   <section id="jobs" data-face="smile" data-zoom="1.45" data-x=".5" data-y=".42">
     <h2>What I can make</h2>
     <div class="jobs"><a class="glass" href="#contact" data-kind="News or documentary"><h3>News and documentaries</h3><p>Ground reports, explainers and village stories, like the ones I worked on for Raj Express.</p></a><a class="glass" href="#contact" data-kind="Reels"><h3>Reels</h3><p>Short, vertical or wide, ready to post.</p></a><a class="glass" href="#contact" data-kind="Podcast or YouTube"><h3>Podcasts and YouTube</h3><p>Full episodes and short clips, with captions and graphics.</p></a><a class="glass" href="#contact" data-kind="Full wedding film"><h3>Full wedding films</h3><p>Every function in one film, from the haldi to the vidaai. The two on this page run about 15 minutes each.</p></a><a class="glass" href="#contact" data-kind="Wedding trailer or teaser"><h3>Trailers and teasers</h3><p>One to five minutes that make people ask for the full film.</p></a><a class="glass" href="#contact" data-kind="Pre-wedding film"><h3>Pre-wedding films</h3><p>Your story before the big day, cut to the song you choose.</p></a><a class="glass" href="#contact" data-kind="Event film"><h3>Events</h3><p>Birthdays, garba nights and every other party worth keeping.</p></a><a class="glass" href="#contact" data-kind="Visual effects"><h3>Visual effects</h3><p>Shots that need something the camera never saw.</p></a><a class="glass" href="#contact" data-kind="AI animated video"><h3>AI animated video</h3><p>Animated shorts made with Claude AI, like the ones on my page, Kulmation.</p></a><a class="glass site" id="website" href="#contact" data-kind="Interactive website"><h3>Interactive websites</h3><p>A site people play with, like this one. I design and build it for your business, for phone and laptop, with enquiries going straight to your WhatsApp.</p><span>Ask for a website</span></a></div>
@@ -79,14 +79,14 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 
   <section id="skills" data-face="hovered" data-zoom="1.5" data-x=".5" data-y=".42">
     <h2>My skills</h2>
-    <ul class="glass skills"><li><h3>Storytelling</h3><p>I find the story in hours of footage, whether it ends up a 30 second reel or a 15 minute film.</p></li><li><h3>Reels</h3><p>Quick cuts that land on the beat, vertical or wide.</p></li><li><h3>Colour</h3><p>Warm, faded, rich or black and white, matched to the mood.</p></li><li><h3>Captions and graphics</h3><p>Clear text on screen for podcasts and social clips.</p></li><li><h3>Visual effects</h3><p>Adding things the camera never saw.</p></li><li><h3>Camera work</h3><p>I have filmed for Raj Express, so I know what an editor needs from a shoot.</p></li><li><h3>Scripts and voiceover</h3><p>Hindi and Hinglish, written for my own page, Kulmation.</p></li><li><h3>AI animation</h3><p>Animated shorts made with Claude AI.</p></li><li><h3>Interactive websites</h3><p>I made this one. Go on, squish my face.</p></li></ul>
+    <ul class="glass skills"><li><h3>Storytelling</h3><p>I find the story in hours of footage, whether it ends up a 30 second reel or a 15 minute film.</p></li><li><h3>Reels</h3><p>Quick cuts that land on the beat, vertical or wide.</p></li><li><h3>Colour</h3><p>Warm, faded, rich or black and white, matched to the mood. I graded a village documentary for Raj Express.</p></li><li><h3>Captions and graphics</h3><p>Clear text on screen for podcasts and social clips.</p></li><li><h3>Visual effects</h3><p>Adding things the camera never saw.</p></li><li><h3>Camera work</h3><p>I have filmed for Raj Express, so I know what an editor needs from a shoot.</p></li><li><h3>Scripts and voiceover</h3><p>Hindi and Hinglish, written for my own page, Kulmation.</p></li><li><h3>AI animation</h3><p>Animated shorts made with Claude AI.</p></li><li><h3>Interactive websites</h3><p>I made this one. Go on, squish my face.</p></li></ul>
   </section>
 
   <section id="cut" data-face="pulled" data-zoom="1.6" data-x=".5" data-y=".46">
     <div class="glass cut"><div class="screen"><video id="demo" muted playsinline preload="none" aria-label="The same wedding shots at the pace you choose"></video><div id="marks" aria-hidden="true"></div></div>
     <div class="desk">
       <h2>How should your film feel?</h2>
-      <p>Same wedding, same shots. Change the pace and the look, then send me what you like.</p>
+      <p>Same footage, same shots. Change the pace and the look, then send me what you like.</p>
       <label for="pace">Pace<input id="pace" type="range" min="0" max="100" value="35"></label>
       <p class="ends"><span>Slow and emotional</span><span>Full party</span></p>
       <p id="read" role="status"></p>

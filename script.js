@@ -154,17 +154,17 @@
   startSquish($("#stage"), $("#squish"), { base: "images/face", scene, idle: true, hairClick: true, debug: location.hash == "#debug",
     onFaces: bring,
     onReady: () => { $("#stage").classList.add("ready"); playOpening(); setTimeout(bring, 3500); },
-    onRelease: done => { $("#dare").textContent = done ? "Okay, enough. Watch my films." : "Do it again"; } });
+    onRelease: done => { $("#dare").textContent = done ? "Okay, enough. Watch my work." : "Do it again"; } });
 
   /* My videos circle around him: behind his head, then across in front */
   if (calm) $("#orbit").remove(); else {
-    const sec = $("#orbit"), work = SITE.films.flatMap((f, i) => [f, SITE.reels[i]]).filter(Boolean).slice(0, 8), n = work.length;
+    const sec = $("#orbit"), work = SITE.circle.map(find).filter(Boolean), n = work.length;
     $("#stage").insertAdjacentHTML("beforeend", work.map(f => `<button type="button" class="orb" data-id="${esc(f.id)}" aria-label="Play ${esc(f.title)}, ${esc(f.kind)}"><span class="pic"><img data-src="images/${esc(f.id)}.jpg" alt="" draggable="false"></span><strong>${esc(f.title)}</strong></button>`).join(""));
     const orbs = $$(".orb"), lim = v => Math.max(0, Math.min(1, v)), ease = t => t * t * (3 - 2 * t);
     let drift = 0, push = 0, goal = null, rest = 0, shown = 0, drag = null, moved = 0, on = false, t0 = 0;
     const gap = Math.PI * 2 / n;
     const film = (o, play) => {
-      const v = o.querySelector("video"); if (!play) return drop(v); if (v) return;
+      const v = o.querySelector("video"); if (!play) return drop(v); if (v || find(o.dataset.id).link) return;
       const c = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${o.dataset.id}.mp4` });
       c.onplaying = () => c.classList.add("live"); o.querySelector(".pic").append(c); go(c);
     };
@@ -214,8 +214,8 @@
   }
 
   /* Films and reels: a still that starts moving when you point at it */
-  const tile = f => `<button type="button" class="tile" data-id="${esc(f.id)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span><strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small></button>`;
-  const more = [...SITE.reels, ...SITE.other];
+  const tile = f => `<button type="button" class="tile" data-id="${esc(f.id)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span><strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small>${f.role ? `<em>${esc(f.role)}</em>` : ""}</button>`;
+  const more = [...SITE.other, ...SITE.reels];
   $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join(""); $("#newslist").innerHTML = SITE.news.map(tile).join("");
   $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length; $("#nn").textContent = SITE.news.length;
   let live = null;
@@ -276,7 +276,7 @@
       film: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4"/>',
       pen: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'
     };
-    $("#dock").innerHTML = [[n && `https://wa.me/${n}`, "WhatsApp", "wa"], [SITE.instagram, "Instagram", "ig"], ["https://www.youtube.com/@kulmation", "Kulmation on YouTube", "yt"], ["#films", "Watch the films", "film"], ["#contact", "Enquire", "pen"]]
+    $("#dock").innerHTML = [[n && `https://wa.me/${n}`, "WhatsApp", "wa"], [SITE.instagram, "Instagram", "ig"], ["https://www.youtube.com/@kulmation", "Kulmation on YouTube", "yt"], ["#news", "Watch my work", "film"], ["#contact", "Enquire", "pen"]]
       .filter(l => l[0]).map(([h, t, i]) => `<a href="${esc(h)}" aria-label="${esc(t)}"${h[0] == "#" ? "" : ' target="_blank" rel="noopener"'}><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg><span aria-hidden="true">${esc(t)}</span></a>`).join("");
     if (mouse && !calm) {
       const items = [...$("#dock").children], dot = $("#dot"); let x = 0, y = 0, cx = 0, cy = 0, run = false;
