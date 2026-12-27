@@ -8,7 +8,7 @@
   const drop = v => { if (!v) return; v.remove(); if (v.tagName == "VIDEO") { v.pause(); v.removeAttribute("src"); v.load(); } };
 
   $$("[data-name]").forEach(e => e.textContent = SITE.name);
-  document.title = `${SITE.name}, wedding film editor`;
+  document.title = `${SITE.name}, video editor`;
   if (local && !SITE.whatsapp && !SITE.email) {
     $("#setup").textContent = "Only you see this. Add your WhatsApp number or email in config.js so enquiries reach you.";
     $("#setup").hidden = false;
@@ -217,7 +217,7 @@
   const tile = f => `<button type="button" class="tile" data-id="${esc(f.id)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span><strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small></button>`;
   const more = [...SITE.reels, ...SITE.other];
   $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join(""); $("#newslist").innerHTML = SITE.news.map(tile).join("");
-  $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length;
+  $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length; $("#nn").textContent = SITE.news.length;
   let live = null;
   const stopTile = t => { if (t && t != live) return; drop(live?.querySelector("video")); live = null; };
   let soon;
