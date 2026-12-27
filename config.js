@@ -50,7 +50,7 @@ const SITE = {
   ],
 
   // The videos that circle around you near the top: 8 ids from the lists above
-  circle: ["phulera", "khushbu", "aishbagh", "sakshi", "jamuniya", "anika", "bhopaljam", "manikafilm"],
+  circle: ["khushbu", "phulera", "sakshi", "aishbagh", "anika", "jamuniya", "manikafilm", "bhopaljam"],
 
   // Shots in previews/opening.mp4: [moment, start second, length]
   shots: [["Haldi",0,2.8],["Haldi",2.8,1.367],["Haldi",4.167,1.467],["Sangeet",5.633,1.5],["Sangeet",7.133,1.166],["Sangeet",8.299,0.8],["Sangeet",9.099,1.2],["Entry",10.299,1.166],["Entry",11.465,0.533],["Varmala",11.999,1.433],["Varmala",13.432,1.533],["Wedding",14.965,1.7],["Wedding",16.665,1.367],["Finale",18.032,1.6],["Finale",19.632,2.867]]

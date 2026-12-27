@@ -88,7 +88,7 @@ html:not(.calm) .badge:not(.far) .tug{animation:tug 2.4s ease-in-out infinite}@k
 .tile video{position:absolute;inset:0;opacity:0;transition:opacity .25s}.tile .live{opacity:1}
 .tile strong{display:block;margin:12px 6px 0;font:400 23px/1.15 var(--tall)}.big strong{font-size:30px}.tile small{margin:0 6px;font-size:16px;color:var(--soft)}
 
-.lead{margin:-14px 0 26px;font-size:20px;text-shadow:0 2px 14px #120203}
+.lead{max-width:none;margin:-14px 0 26px;font-size:20px;text-shadow:0 2px 14px #120203}
 .five{grid-template-columns:repeat(6,minmax(0,1fr))}.five .tile{grid-column:span 2}.five .tile:nth-child(-n+2){grid-column:span 3}.five .pic{aspect-ratio:16/9}
 .tile em{display:block;width:fit-content;margin:8px 6px 0;padding:3px 12px;border-radius:7px;background:var(--red);font-style:normal;font-weight:600;font-size:15px}
 .jobs,.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}

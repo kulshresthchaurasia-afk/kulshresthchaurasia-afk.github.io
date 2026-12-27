@@ -276,7 +276,7 @@
       film: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4"/>',
       pen: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'
     };
-    $("#dock").innerHTML = [[n && `https://wa.me/${n}`, "WhatsApp", "wa"], [SITE.instagram, "Instagram", "ig"], ["https://www.youtube.com/@kulmation", "Kulmation on YouTube", "yt"], ["#news", "Watch my work", "film"], ["#contact", "Enquire", "pen"]]
+    $("#dock").innerHTML = [[n && `https://wa.me/${n}`, "WhatsApp", "wa"], [SITE.instagram, "Instagram", "ig"], ["https://www.youtube.com/@kulmation", "Kulmation on YouTube", "yt"], ["#films", "Watch my work", "film"], ["#contact", "Enquire", "pen"]]
       .filter(l => l[0]).map(([h, t, i]) => `<a href="${esc(h)}" aria-label="${esc(t)}"${h[0] == "#" ? "" : ' target="_blank" rel="noopener"'}><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg><span aria-hidden="true">${esc(t)}</span></a>`).join("");
     if (mouse && !calm) {
       const items = [...$("#dock").children], dot = $("#dot"); let x = 0, y = 0, cx = 0, cy = 0, run = false;
