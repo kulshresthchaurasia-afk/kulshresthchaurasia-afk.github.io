@@ -109,7 +109,7 @@
   box.onclose = () => { view.querySelectorAll("video").forEach(drop); view.replaceChildren(); if (wanted && filmSeen) start(); };
 
   if (calm) document.documentElement.classList.add("calm");
-  const all = [...SITE.films, ...SITE.reels, ...SITE.other], find = id => all.find(f => f.id == id);
+  const all = [...SITE.films, ...SITE.reels, ...SITE.other, ...SITE.news], find = id => all.find(f => f.id == id);
   document.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) watch(find(b.dataset.id)); });
 
   /* The stage: one character behind the whole page. Each section sets his face and the camera */
@@ -216,14 +216,14 @@
   /* Films and reels: a still that starts moving when you point at it */
   const tile = f => `<button type="button" class="tile" data-id="${esc(f.id)}"><span class="pic"><img src="images/${esc(f.id)}.jpg" alt="" loading="lazy"></span><strong>${esc(f.title)}</strong><small>${esc(f.kind)}, ${esc(f.time)}</small></button>`;
   const more = [...SITE.reels, ...SITE.other];
-  $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join("");
+  $("#filmlist").innerHTML = SITE.films.map(tile).join(""); $("#reellist").innerHTML = more.map(tile).join(""); $("#newslist").innerHTML = SITE.news.map(tile).join("");
   $("#nf").textContent = SITE.films.length; $("#nr").textContent = more.length;
   let live = null;
   const stopTile = t => { if (t && t != live) return; drop(live?.querySelector("video")); live = null; };
   let soon;
   const startTile = t => {
     clearTimeout(soon); soon = setTimeout(() => live == t && warm(find(t.dataset.id), mouse), mouse ? 200 : 900);
-    if (t == live || calm) return; stopTile(); live = t;
+    if (t == live || calm) return; stopTile(); live = t; if (find(t.dataset.id).link) return;   // no short preview for YouTube videos
     const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: `previews/${t.dataset.id}.mp4` });
     v.onplaying = () => v.classList.add("live"); t.querySelector(".pic").append(v); go(v);
   };

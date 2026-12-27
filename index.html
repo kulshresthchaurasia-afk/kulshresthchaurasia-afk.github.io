@@ -31,7 +31,7 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
 </div>
 <div class="shade" id="shade" aria-hidden="true"></div>
 <header><a class="brand" href="#top" data-name></a>
-  <nav aria-label="Main" id="nav"><i id="pill" aria-hidden="true"></i><a href="#films">Films</a><a href="#reels">Reels</a><a href="#jobs">Services</a><a href="#cut">Try a cut</a><a href="#who">About</a><a href="#contact">Enquire</a></nav>
+  <nav aria-label="Main" id="nav"><i id="pill" aria-hidden="true"></i><a href="#films">Films</a><a href="#reels">Reels</a><a href="#news">News</a><a href="#jobs">Services</a><a href="#cut">Try a cut</a><a href="#who">About</a><a href="#contact">Enquire</a></nav>
 </header>
 <main id="top">
   <section class="hero" data-face="smile" data-zoom="1" data-x=".5" data-y=".45">
@@ -64,6 +64,12 @@ try { if (!sessionStorage.opened && !location.hash && !matchMedia("(prefers-redu
   <section id="reels" data-face="kiss" data-zoom="1.75" data-x=".5" data-y=".5">
     <h2>Reels and more</h2>
     <div class="tiles" id="reellist"></div>
+  </section>
+
+  <section id="news" data-face="held" data-zoom="1.5" data-x=".5" data-y=".42">
+    <h2>News and documentaries</h2>
+    <p class="lead">Raj Express videos with my name in the end credits.</p>
+    <div class="tiles big five" id="newslist"></div>
   </section>
 
   <section id="jobs" data-face="smile" data-zoom="1.45" data-x=".5" data-y=".42">

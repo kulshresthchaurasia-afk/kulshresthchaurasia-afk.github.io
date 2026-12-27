@@ -40,6 +40,15 @@ const SITE = {
     { id: "preview1", title: "Podcast clip",       kind: "Captions and graphics", time: "0:56", tall: true }
   ],
 
+  // News videos play from YouTube, so each needs only a link and a still: images/ID.jpg
+  news: [
+    { id: "phulera",   title: "The real Phulera village",       kind: "Raj Express Original", time: "15:53", link: "https://youtu.be/MT6qaO4ZIV8" },
+    { id: "aishbagh",  title: "Aishbagh after the demolition",  kind: "Ground report",        time: "12:47", link: "https://youtu.be/8C64rdHS0WM" },
+    { id: "jamuniya",  title: "Jamuniya Johar village",         kind: "Documentary",          time: "13:22", link: "https://youtu.be/lW1Pt-a0hvw" },
+    { id: "hilljam",   title: "Hill station traffic jams",      kind: "Explainer",            time: "4:35",  link: "https://youtu.be/iy5murPSA2Y" },
+    { id: "bhopaljam", title: "Who is behind Bhopal’s jams?",   kind: "Ground report",        time: "12:32", link: "https://youtu.be/OcrzQMB4MWo" }
+  ],
+
   // Shots in previews/opening.mp4: [moment, start second, length]
   shots: [["Haldi",0,2.8],["Haldi",2.8,1.367],["Haldi",4.167,1.467],["Sangeet",5.633,1.5],["Sangeet",7.133,1.166],["Sangeet",8.299,0.8],["Sangeet",9.099,1.2],["Entry",10.299,1.166],["Entry",11.465,0.533],["Varmala",11.999,1.433],["Varmala",13.432,1.533],["Wedding",14.965,1.7],["Wedding",16.665,1.367],["Finale",18.032,1.6],["Finale",19.632,2.867]]
 };
