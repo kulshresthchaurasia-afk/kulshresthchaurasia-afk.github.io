@@ -119,9 +119,13 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:20px;padding:1
 .scr svg{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;background:var(--red);padding:14px 12px 14px 15px}
 .rep h4{font:600 19px/1.4 Inter,"Noto Sans Devanagari",sans-serif;margin:14px 0 2px}.tall h4{font-size:16px}.rep p{color:#e8c3c0;font-size:15px}
 .feat .rep .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center}.feat h4{font-size:clamp(22px,2.8vw,34px);margin:0 0 8px}
+.orig .row{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:30px 22px}.orig .rep:first-child{grid-column:1/-1}
+.orig .rep:first-child .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center}.orig .rep:first-child h4{font-size:clamp(22px,2.8vw,34px);margin:0 0 8px}
+.orig .scr svg{right:auto;left:14px}
+.orig .rep:nth-child(4){grid-column:2;grid-row:2/4}.orig .rep:nth-child(4) .scr{aspect-ratio:9/16}
 .chan{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center;padding:28px;border-radius:24px;background:#1a1a5c;border:1px solid #ffffff33}
 .chan img{width:100%;height:auto;display:block;border-radius:14px}.chan h3{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}.chan .btn{margin-top:18px}
-@media(max-width:760px){.pair,.feat .rep .in,.chan{grid-template-columns:minmax(0,1fr);gap:18px}.pair .grp+.grp{margin-top:20px}.wide .row{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.pair,.feat .rep .in,.chan{grid-template-columns:minmax(0,1fr);gap:18px}.pair .grp+.grp{margin-top:20px}.wide .row,.orig .row{grid-template-columns:minmax(0,1fr)}.orig .rep:first-child .in{grid-template-columns:minmax(0,1fr);gap:0}.orig .rep:first-child h4{font-size:19px;margin:14px 0 2px}.orig .rep:nth-child(4){grid-column:auto;grid-row:auto;width:72%}
 .tall .row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 12px;scroll-padding:20px}.tall .rep{flex:0 0 62%;scroll-snap-align:start}}
 </style>
 <section id="work"><h2 class="in">Real reports</h2><p class="sub in" style="--i:1">Stories I’ve covered. Tap one to watch.</p><button type="button" id="pick" class="in r" style="margin-top:22px">Pick a story for me</button>
@@ -195,11 +199,11 @@ const SITE={
   facts:[["Work","Journalist"],["Reports for","Raj Express"],["Own YouTube channel","Advait Malwa"],["Based in",""],["Experience",""]],
   // shape: "wide" for YouTube, "feat" for one big video, "tall" for reels. image: a still saved next to this file
   groups:[
-    {name:"Ground reports",shape:"wide",videos:[
-      {title:"भोपाल ट्रैफिक: जिम्मेदार कौन?",about:"Raj Express, 12:32",image:"traffic.webp",link:"https://youtu.be/OcrzQMB4MWo"},
-      {title:"भोपाल का ऐशबाग: बिना छत की पहली रात",about:"Raj Express, 12:47",image:"aishbagh.webp",link:"https://youtu.be/8C64rdHS0WM"}]},
-    {name:"Documentary",shape:"feat",videos:[
-      {title:"बेड़िया समाज: “हमारा गांव बदनाम हो गया”",about:"A documentary on a village and the sex trade its name is tied to. Raj Express, 13:22",image:"bediya.webp",link:"https://youtu.be/lW1Pt-a0hvw"}]},
+    {name:"Original",shape:"orig",videos:[   // first video is the big one
+      {title:"बेड़िया समाज: “हमारा गांव बदनाम हो गया”",about:"A documentary on a village and the sex trade its name is tied to. Raj Express Original, 13:22",image:"bediya.webp",link:"https://youtu.be/lW1Pt-a0hvw"},
+      {title:"भोपाल ट्रैफिक: जिम्मेदार कौन?",about:"Ground report. Raj Express Original, 12:32",image:"traffic.webp",link:"https://youtu.be/OcrzQMB4MWo"},
+      {title:"भोपाल का ऐशबाग: बिना छत की पहली रात",about:"Ground report. Raj Express Original, 12:47",image:"aishbagh.webp",link:"https://youtu.be/8C64rdHS0WM"},
+      {title:"क्यों डूब रहा है भोपाल?",about:"Instagram reel, Raj Express",image:"doob.webp",link:"https://www.instagram.com/reel/Db6EldziPhY/"}]},
     {name:"YouTube explainers",shape:"wide",videos:[
       {title:"कौन थे रास बिहारी बोस?",about:"Raj Express",image:"bose.webp",link:"https://youtu.be/svNOJNUpwsQ"},
       {title:"क्यों मारा अपने पार्टनर्स को? समझें psychology",about:"Raj Express, 4:41",image:"partners.webp",link:"https://youtu.be/BiQtsZMPRFE"}]},
